@@ -1,0 +1,6 @@
+# Plaintext analytics. Only dashboard/data.enc.json is published.
+dashboard.json
+scripts/dashboard.json
+*.tmp
+__pycache__/
+*.pyc
