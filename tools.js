@@ -1,5 +1,6 @@
 /* Playground tools. No deps (pdf.js loaded on Deck Doctor page only). */
 (function(){var d=document,$=function(s,r){return(r||d).querySelector(s)},$$=function(s,r){return[].slice.call((r||d).querySelectorAll(s))},MAIL='memopelayo@gmail.com';
+function gcBind(){try{if(window.goatcounter&&window.goatcounter.bind_events)window.goatcounter.bind_events()}catch(e){}}
 
 var LANG=((document.documentElement.lang||'')+(document.documentElement.getAttribute('data-lang')||'')).toLowerCase().indexOf('es')>=0?'es':'en';
 var I18N={
@@ -191,7 +192,7 @@ function deck(){var f=$('#dd'),out=$('#dd-out');if(!f)return;
   var body='Hi Guillermo,%0D%0A%0D%0AThe Deck Doctor flagged: '+encodeURIComponent(k.map(function(x){return DD[x][0]}).join(', '))+'.%0D%0ACould you take a look at my deck?%0D%0A';
   out.innerHTML='<div class="dd-res"><p class="mono t-tag">'+t('diag')+': '+sev+' \u00b7 '+k.length+' '+(k.length>1?t('symptoms'):t('symptom'))+'</p><ol>'+recs.join('')+'</ol>'+
    ddBa(k)+
-   '<a class="btn" href="mailto:'+MAIL+'?subject='+encodeURIComponent('Deck Doctor: second opinion')+'&body='+body+'">Need a second opinion? Let\u2019s talk \u2192</a></div>'}
+   '<a class="btn" data-goatcounter-click="cta-contact" href="mailto:'+MAIL+'?subject='+encodeURIComponent('Deck Doctor: second opinion')+'&body='+body+'">Need a second opinion? Let\u2019s talk \u2192</a></div>';gcBind()}
  f.addEventListener('submit',function(e){e.preventDefault();render()});
  $$('input[name=i]',f).forEach(function(cb){cb.addEventListener('change',function(){if(out.querySelector('.dd-res'))render()})});
  /* PDF upload */
@@ -331,7 +332,7 @@ function scope(){var f=$('#sc'),out=$('#sc-out');if(!f)return;var t=$('[name=typ
   var inc=c.inc.slice();if(cont=='full')inc.push(LANG==='es'?'Soporte de contenido: estructura, edici\u00f3n de <em lang="en">copy</em> y titulares':'Content support: structure, copy editing and headlines');if(urg=='rush')inc.push(LANG==='es'?'Prioridad (urgente): menos rondas, <em lang="en">feedback</em> m\u00e1s r\u00e1pido':'Priority slot (rush): fewer review rounds, faster feedback needed');
   var rng=w[0]==w[1]?w[0]+' '+(w[0]>1?t('weeks'):t('week')):w[0]+'\u2013'+w[1]+' '+t('weeks'),sum=c.n+' · '+c.s[i][1]+(c.u=='scope'?'':' '+c.u)+' · '+(cont=='full'?t('designContent'):t('designOnly'))+' · '+(urg=='rush'?t('rush'):t('standard'));
   var txt='Project: '+sum+'\nEstimated timeline: '+rng+'\n\nIncludes:\n- '+inc.join('\n- ')+'\n\nStages:\n'+st.map(function(s,j){return(j+1)+'. '+s}).join('\n')+'\n\n(Estimate from the scope calculator; final timeline after a short call.)';
-  out.innerHTML='<div class="sc-res"><p class="mono t-tag">'+sum+'</p><p class="sc-big">'+rng+'<sup class="sc-ref">1</sup></p><div class="sc-cols"><div><h4 class="mono">'+t('includes')+'</h4><ul>'+inc.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ul></div><div><h4 class="mono">'+t('stages')+'</h4><ol>'+st.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ol></div></div><p class="t-note">'+t('scopeNote')+'</p><p class="sc-fn"><sup>1</sup> <i>'+t('scopeFn')+'</i></p><a class="btn" href="mailto:'+MAIL+'?subject='+encodeURIComponent('Project scope: '+c.n)+'&body='+encodeURIComponent('Hi Guillermo,\n\n'+txt+'\n\n')+'">'+t('sendScope')+'</a></div>'})}
+  out.innerHTML='<div class="sc-res"><p class="mono t-tag">'+sum+'</p><p class="sc-big">'+rng+'<sup class="sc-ref">1</sup></p><div class="sc-cols"><div><h4 class="mono">'+t('includes')+'</h4><ul>'+inc.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ul></div><div><h4 class="mono">'+t('stages')+'</h4><ol>'+st.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ol></div></div><p class="t-note">'+t('scopeNote')+'</p><p class="sc-fn"><sup>1</sup> <i>'+t('scopeFn')+'</i></p><a class="btn" data-goatcounter-click="cta-contact" href="mailto:'+MAIL+'?subject='+encodeURIComponent('Project scope: '+c.n)+'&body='+encodeURIComponent('Hi Guillermo,\n\n'+txt+'\n\n')+'">'+t('sendScope')+'</a></div>';gcBind()})}
 
 /* ---------- 3. Palette (unchanged) ---------- */
 function palette(){var inp=$('#pl-c'),file=$('#pl-f'),out=$('#pl-out');if(!inp)return;
