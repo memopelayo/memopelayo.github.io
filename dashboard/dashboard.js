@@ -237,20 +237,11 @@ function sourcesCard(rangeData) {
         : "sin señal de interés todavía",
     }))));
   }
-  const campaigns = (rangeData.campaigns || []).filter((campaign) => campaign.count);
-  if (campaigns.length) {
-    const block = el("div");
-    block.append(el("p", { class: "note" }, ["Campañas"]));
-    for (const campaign of campaigns) {
-      block.append(el("p", { class: "bar-sub" }, [`${campaign.name || "sin nombre"} · ${nf.format(campaign.count)}`]));
-    }
-    body.append(block);
-  }
   return card("05", "De dónde llegan", "Referencias de las visitas", body);
 }
 
 function clicksCard(rangeData) {
-  const rows = (rangeData.events || []).filter((event) => event.count > 0);
+  const rows = (rangeData.events || []).filter((event) => event.count > 0 && !String(event.name || "").startsWith("eng-"));
   const body = el("div");
   if (!rows.length) {
     body.append(empty(
@@ -306,7 +297,7 @@ function projectsCard(rangeData) {
     if (hidden > 0) body.append(el("p", { class: "note" }, [`Y ${hidden} proyectos más con actividad.`]));
     if (zeros > 0) body.append(el("p", { class: "note" }, [`${zeros === 1 ? "El otro proyecto sigue" : `Los otros ${zeros} proyectos siguen`} en cero.`]));
   }
-  return card("07", "Proyectos", "Aperturas en el sitio y clics a Behance", body);
+  return card("08", "Proyectos", "Aperturas en el sitio y clics a Behance", body);
 }
 
 function segment(fraction, kind) {
@@ -349,7 +340,7 @@ function geoCard(rangeData) {
       regions.slice(0, 3).map((region) => `${region.label}, ${region.country_label} · ${nf.format(region.count)}`).join(" · "),
     ]));
   }
-  return card("08", "Dónde están", "México frente a EE. UU., Canadá y España", body);
+  return card("12", "Dónde están", "México frente a EE. UU., Canadá y España", body);
 }
 
 function langCard(rangeData) {
@@ -374,7 +365,7 @@ function langCard(rangeData) {
     host._series = lang.toggle_daily;
     body.append(host);
   }
-  return card("09", "Idioma del sitio", "Páginas vistas en inglés y en español", body);
+  return card("13", "Idioma del sitio", "Páginas vistas en inglés y en español", body);
 }
 
 function devicesCard(rangeData) {
@@ -391,7 +382,7 @@ function devicesCard(rangeData) {
   if (browsers.length) bits.push(browsers.map((item) => `${item.label} ${nf.format(item.count)}`).join(" · "));
   if (systems.length) bits.push(systems.map((item) => `${item.label} ${nf.format(item.count)}`).join(" · "));
   if (bits.length) body.append(el("p", { class: "note" }, [bits.join("  ·  ")]));
-  return card("10", "Dispositivos", "Cómo abrieron el sitio", body);
+  return card("14", "Dispositivos", "Cómo abrieron el sitio", body);
 }
 
 function heatSummary(rangeData) {
@@ -445,17 +436,17 @@ function heatCard(rangeData) {
     max ? `Más · ${nf.format(max)}` : "Más",
   ]);
   const body = el("div", {}, [read, grid, legend]);
-  return card("11", "Cuándo entran", "Día y hora, horario de la Ciudad de México", body);
+  return card("15", "Cuándo entran", "Día y hora, horario de la Ciudad de México", body);
 }
 
 function insightsCard(rangeData) {
   const lines = rangeData.insights || [];
   if (!lines.length) {
-    return card("12", "Qué nos dicen los datos", "Lectura del periodo", empty("Todavía no hay una lectura.", "Va a aparecer en cuanto haya visitas."));
+    return card("16", "Qué nos dicen los datos", "Lectura del periodo", empty("Todavía no hay una lectura.", "Va a aparecer en cuanto haya visitas."));
   }
   const list = el("ol", { class: "insights" });
   for (const line of lines) list.append(el("li", {}, [line]));
-  return card("12", "Qué nos dicen los datos", "Lectura en palabras, no solo en barras", list);
+  return card("16", "Qué nos dicen los datos", "Lectura en palabras, no solo en barras", list);
 }
 
 function icon(paths) {
@@ -473,25 +464,108 @@ function icon(paths) {
   return node;
 }
 
-function gapsCard() {
-  const items = [
-    [icon('<circle cx="8" cy="8" r="5.25"/><path d="M8 5.1V8l2 1.35"/>'), "Tiempo en la página", "No sabemos si leyeron el caso o si la pestaña quedó abierta."],
-    [icon('<path d="M6.5 2.75H3.25v10.5H6.5"/><path d="M6.75 8h6.25"/><path d="M10.75 5.5 13.25 8l-2.5 2.5"/>'), "Páginas de salida", "No vemos en cuál se fueron."],
-    [icon('<path d="M4 2.75h8v10.5H4z"/><path d="M6.25 5.5h3.5M6.25 8h3.5M6.25 10.5h2.25"/>'), "Scroll", "No sabemos si llegaron al final del proyecto."],
-    [icon('<path d="M2.75 13.25V6.2L8 3.25l5.25 2.95v7.05"/><path d="M6.5 13.25V10h3v3.25"/><path d="M6.2 7.2h.01M9.8 7.2h.01"/>'), "Identidad", "No sabemos qué empresa o persona está del otro lado."],
-  ];
-  const list = el("ul", { class: "gaps" });
-  for (const [mark, title, text] of items) {
-    list.append(el("li", {}, [
-      mark,
-      el("div", {}, [el("p", { class: "gap-t" }, [title]), el("p", { class: "gap-d" }, [text])]),
+function engagementOf(rangeData) {
+  const blank = { total: 0, buckets: [], pages: [] };
+  const data = rangeData.engagement || {};
+  return {
+    time: data.time || blank,
+    scroll: data.scroll || blank,
+    exits: data.exits || [],
+  };
+}
+
+function bucketBars(part) {
+  return bars((part.buckets || []).map((bucket) => ({ label: bucket.label, value: bucket.count || 0 })));
+}
+
+function pageBits(pages) {
+  const rows = (pages || []).filter((page) => page.total > 0).slice(0, 5);
+  if (!rows.length) return null;
+  const wrap = el("div");
+  wrap.append(el("p", { class: "note" }, ["Por página, lo más común"]));
+  for (const page of rows) {
+    wrap.append(el("p", { class: "bar-sub" }, [
+      `${page.label} · ${plural(page.total, "vez", "veces")}${page.top_label ? ` · ${page.top_label}` : ""}`,
     ]));
   }
-  const body = el("div", {}, [
-    list,
-    el("p", { class: "note" }, ["GoatCounter no las da. No las inventamos: hoy el tablero habla de visitas y de clics."]),
-  ]);
-  return card("13", "Lo que aún no medimos", "Cuatro huecos, dichos en voz alta", body, "card-dash");
+  return wrap;
+}
+
+function timeCard(rangeData) {
+  const part = engagementOf(rangeData).time;
+  const body = el("div");
+  if (!part.total) {
+    body.append(empty(
+      "Todavía no hay tiempos.",
+      "Se anota una vez por visita, cuando la persona deja la página o cambia de pestaña. Solo cuenta el tiempo con la pestaña visible."
+    ));
+  } else {
+    body.append(bucketBars(part));
+    const bits = pageBits(part.pages);
+    if (bits) body.append(bits);
+  }
+  return card("09", "Tiempo en la página", "Menos de 10 s, hasta más de 3 min", body);
+}
+
+function scrollCard(rangeData) {
+  const part = engagementOf(rangeData).scroll;
+  const body = el("div");
+  if (!part.total) {
+    body.append(empty(
+      "Todavía no hay scroll.",
+      "Guardamos lo más lejos que bajaron: 25, 50, 75 o 100%. Una sola vez por visita a la página."
+    ));
+  } else {
+    body.append(bucketBars(part));
+    const bits = pageBits(part.pages);
+    if (bits) body.append(bits);
+  }
+  return card("10", "Qué tanto bajaron", "Profundidad máxima de la página", body);
+}
+
+function exitCard(rangeData) {
+  const rows = engagementOf(rangeData).exits.filter((row) => row.count > 0);
+  const body = el("div");
+  if (!rows.length) {
+    body.append(empty(
+      "Todavía no hay salidas del sitio.",
+      "Cuenta la última página antes de irse. Pasar de Inicio a Trabajo no cuenta: sigue dentro del portafolio."
+    ));
+  } else {
+    body.append(bars(rows.slice(0, 6).map((row) => ({ label: row.label, value: row.count }))));
+  }
+  return card("11", "Dónde se fueron", "La página en la que terminó la visita", body);
+}
+
+function campaignsCard(rangeData) {
+  const rows = (rangeData.campaigns || []).filter((campaign) => campaign.count);
+  const body = el("div");
+  if (!rows.length) {
+    body.append(empty(
+      "Todavía no hay ligas por empresa.",
+      "Comparte una dirección como memopelayo.github.io/?utm_campaign=nombre-de-la-empresa. Cada empresa se junta en su propia barra."
+    ));
+  } else {
+    body.append(bars(rows.slice(0, 8).map((campaign) => ({
+      label: campaign.name || "sin nombre",
+      value: campaign.count,
+    }))));
+    body.append(el("p", { class: "note" }, ["El nombre es el utm_campaign de la liga. Por ejemplo:"]));
+    body.append(el("p", { class: "bar-sub" }, ["utm_campaign=empresa-x → empresa-x"]));
+  }
+  return card("07", "Campañas", "Ligas por empresa", body);
+}
+
+function gapsCard() {
+  const list = el("ul", { class: "gaps" });
+  list.append(el("li", {}, [
+    icon('<path d="M2.75 13.25V6.2L8 3.25l5.25 2.95v7.05"/><path d="M6.5 13.25V10h3v3.25"/><path d="M6.2 7.2h.01M9.8 7.2h.01"/>'),
+    el("div", {}, [
+      el("p", { class: "gap-t" }, ["Identidad"]),
+      el("p", { class: "gap-d" }, ["No sabemos qué empresa o persona está del otro lado. El tiempo, el scroll y la página de salida ya están arriba."]),
+    ]),
+  ]));
+  return card("17", "Lo que aún no medimos", "Lo que GoatCounter no puede decir", list, "card-dash");
 }
 
 function footer() {
@@ -523,7 +597,10 @@ function renderMain() {
     el("div", { class: "pair" }, [funnelCard(rangeData), trendCard()]),
     signalsCard(rangeData),
     el("div", { class: "trio" }, [pagesCard(rangeData), sourcesCard(rangeData), clicksCard(rangeData)]),
+    campaignsCard(rangeData),
     projectsCard(rangeData),
+    el("div", { class: "pair" }, [timeCard(rangeData), scrollCard(rangeData)]),
+    exitCard(rangeData),
     el("div", { class: "trio" }, [geoCard(rangeData), langCard(rangeData), devicesCard(rangeData)]),
     heatCard(rangeData),
     el("div", { class: "pair pair-even" }, [insightsCard(rangeData), gapsCard()]),
