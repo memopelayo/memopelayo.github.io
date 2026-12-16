@@ -110,6 +110,79 @@ def pretty_slug(s):
     return s.replace("-", " ").replace("_", " ").strip().capitalize()
 
 
+ENG_RE = re.compile(r"^eng-(time|scroll|exit)(?:-([a-z0-9]+))?:(/.*)$")
+TIME_BUCKETS = (
+    ("lt10", "Menos de 10 s"),
+    ("s10", "10–30 s"),
+    ("s30", "30–60 s"),
+    ("m1", "1–3 min"),
+    ("m3", "Más de 3 min"),
+)
+SCROLL_BUCKETS = (
+    ("lt25", "Menos de 25%"),
+    ("p25", "25%"),
+    ("p50", "50%"),
+    ("p75", "75%"),
+    ("p100", "100%"),
+)
+
+
+def parse_engagement(name):
+    m = ENG_RE.match(name or "")
+    if not m:
+        return None
+    return {"kind": m.group(1), "bucket": m.group(2), "path": m.group(3)}
+
+
+def _pack_buckets(pages, buckets):
+    totals = {key: 0 for key, _lab in buckets}
+    rows = []
+    for path, counts in pages.items():
+        page_total = sum(counts.values())
+        if not page_total:
+            continue
+        for key, _lab in buckets:
+            totals[key] += counts.get(key, 0)
+        top = max(buckets, key=lambda b: (counts.get(b[0], 0), buckets.index(b)))
+        rows.append({
+            "path": path,
+            "label": page_label(path),
+            "total": page_total,
+            "top_bucket": top[0],
+            "top_label": top[1],
+        })
+    rows.sort(key=lambda r: (-r["total"], r["label"]))
+    return {
+        "total": sum(totals.values()),
+        "buckets": [{"key": key, "label": lab, "count": totals[key]} for key, lab in buckets],
+        "pages": rows[:8],
+    }
+
+
+def summarize_engagement(raw):
+    time_pages, scroll_pages, exits = {}, {}, {}
+    for event in raw:
+        parsed = parse_engagement(event.get("name"))
+        if not parsed:
+            continue
+        count = event.get("count", 0) or 0
+        if parsed["kind"] == "exit":
+            exits[parsed["path"]] = exits.get(parsed["path"], 0) + count
+            continue
+        if not parsed["bucket"]:
+            continue
+        target = time_pages if parsed["kind"] == "time" else scroll_pages
+        bucket_counts = target.setdefault(parsed["path"], {})
+        bucket_counts[parsed["bucket"]] = bucket_counts.get(parsed["bucket"], 0) + count
+    exit_rows = [{"path": path, "label": page_label(path), "count": count} for path, count in exits.items() if count]
+    exit_rows.sort(key=lambda row: (-row["count"], row["label"]))
+    return {
+        "time": _pack_buckets(time_pages, TIME_BUCKETS),
+        "scroll": _pack_buckets(scroll_pages, SCROLL_BUCKETS),
+        "exits": exit_rows[:8],
+    }
+
+
 def event_label(name):
     if name in EVENT_LABELS:
         return EVENT_LABELS[name]
@@ -293,7 +366,8 @@ def build_range(gc, days, now_local):
             if day not in pv_by_day:
                 continue
             if is_ev:
-                ev_by_day[day] += s.get("daily", 0)
+                if not str(h.get("path") or "").startswith("eng-"):
+                    ev_by_day[day] += s.get("daily", 0)
                 if h["path"] in lead_daily:
                     lead_daily[h["path"]][day] += s.get("daily", 0)
                 if h["path"] == "lang-toggle":
@@ -312,6 +386,9 @@ def build_range(gc, days, now_local):
                           "lang": "es" if is_es_path(h["path"]) else "en"})
     pages.sort(key=lambda x: -x["count"])
     events.sort(key=lambda x: -x["count"])
+    engagement_raw = [e for e in events if str(e["name"]).startswith("eng-")]
+    events = [e for e in events if not str(e["name"]).startswith("eng-")]
+    engagement = summarize_engagement(engagement_raw)
     ev = {e["name"]: e["count"] for e in events}
     pg = {p["path"]: p["count"] for p in pages}
 
@@ -345,6 +422,7 @@ def build_range(gc, days, now_local):
     for r in gc.paged("/stats/campaigns", rng, "stats"):
         if r.get("count"):
             campaigns.append({"name": r.get("name", ""), "count": r.get("count", 0)})
+    campaigns.sort(key=lambda c: (-c["count"], c.get("name") or ""))
 
     def simple(page, keep_zero=False):
         out = []
@@ -391,6 +469,7 @@ def build_range(gc, days, now_local):
     all_total = total.get("total", 0)
     ev_total = total.get("total_events", 0)
     pv_total = all_total - ev_total
+    click_total = sum(e["count"] for e in events)
 
     # ---- funnel
     see_work = evc("cta-see-work")
@@ -483,6 +562,21 @@ def build_range(gc, days, now_local):
             hmax = max(range(24), key=lambda h: hr_totals[h])
             wmax = max(range(7), key=lambda w: wd_totals[w])
             insights.append(f"La hora con más visitas es de {hmax}:00 a {hmax + 1}:00 (hora CDMX) y el día de la semana con más visitas es {['lunes','martes','miércoles','jueves','viernes','sábado','domingo'][wmax]}.")
+        if engagement["time"]["total"]:
+            top_time = max(engagement["time"]["buckets"], key=lambda b: b["count"])
+            if top_time["count"]:
+                insights.append(f"El tiempo visible más común es {top_time['label'].lower()}, con {top_time['count']} {'visita' if top_time['count'] == 1 else 'visitas'}.")
+        if engagement["scroll"]["total"]:
+            deep = sum(b["count"] for b in engagement["scroll"]["buckets"] if b["key"] in ("p75", "p100"))
+            if deep:
+                insights.append(f"{deep} {'visita llegó' if deep == 1 else 'visitas llegaron'} al 75% o más de la página.")
+            else:
+                insights.append("Nadie llegó al 75% de la página.")
+        if engagement["exits"]:
+            top_exit = engagement["exits"][0]
+            insights.append(f"La página donde más se van del sitio es {top_exit['label']}, con {top_exit['count']}.")
+        if campaigns:
+            insights.append(f"La liga de empresa con más visitas es {campaigns[0]['name'] or 'sin nombre'}, con {campaigns[0]['count']}.")
 
     return {
         "days": days,
@@ -491,11 +585,12 @@ def build_range(gc, days, now_local):
         "measured_days": measured_days,
         "small_sample": pv_total < SMALL_SAMPLE,
         "dates": dates,
-        "totals": {"pageviews": pv_total, "events": ev_total, "all": all_total,
+        "totals": {"pageviews": pv_total, "events": click_total, "all": all_total,
                    "pages_count": len(pages)},
         "trend": {"pageviews": [pv_by_day[x] for x in dates], "events": [ev_by_day[x] for x in dates]},
         "pages": [{k: v for k, v in p.items()} for p in pages],
         "events": [{"name": e["name"], "label": e["label"], "count": e["count"]} for e in events],
+        "engagement": engagement,
         "funnel": funnel,
         "funnel_detail": funnel_detail,
         "signals": signals,
