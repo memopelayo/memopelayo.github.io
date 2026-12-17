@@ -50,20 +50,24 @@ export function bindSheet(handler) {
 
 export function applyTheme(giro, brandColor) {
   const p = (giro && giro.palette) || {};
-  const acc = brandColor || p.acc || '#1B2A4A';
+  const chosen = brandColor || p.acc || '#1B4332';
+  const publicPage = document.body.dataset.page === 'reservar' || document.body.dataset.page === 'cita';
   const map = {
-    '--ink': p.ink || '#1B2A4A',
-    '--ink2': p.ink2 || '#24365C',
-    '--cream': p.cream || '#FAFAF9',
-    '--paper': '#ffffff',
-    '--line': p.line || '#E3E5EA',
-    '--muted': p.muted || '#5B6475',
-    '--muted2': p.muted2 || '#98A0AE',
-    '--soft': p.soft || '#E9EDF5',
-    '--soft2': p.soft2 || '#F1F2F5',
-    '--acc': acc,
-    '--on-ink2': p.onInk2 || '#C9D3E6',
-    '--text2': p.text2 || '#3E4759',
+    '--ink': '#162A22',
+    '--ink2': '#1B4332',
+    '--cream': '#F9F9F7',
+    '--paper': '#FFFFFF',
+    '--line': '#E6E4DF',
+    '--muted': '#5A5E5B',
+    '--muted2': '#8E928F',
+    '--soft': '#F4EFE6',
+    '--soft2': '#F7F4EE',
+    '--acc': publicPage ? chosen : '#E07A5F',
+    '--brand-accent': chosen,
+    '--on-ink2': '#E4EFE8',
+    '--text2': '#5A5E5B',
+    '--forest': '#1B4332',
+    '--coral': '#E07A5F',
   };
   const style = document.documentElement.style;
   Object.keys(map).forEach((k) => style.setProperty(k, map[k]));
