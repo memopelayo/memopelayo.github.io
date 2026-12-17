@@ -13,17 +13,22 @@ let lastCall = 0;
 let leafletPromise = null;
 let liveMap = null;
 
-export function hasCoords(biz) {
-  if (!biz) return false;
-  const lat = Number(biz.lat);
-  const lng = Number(biz.lng);
-  return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
-}
+const PUEBLA = { lat: 19.0414, lng: -98.2063, zoom: 13 };
 
 export function numOrNull(v) {
-  if (v == null || v === '') return null;
+  if (v == null) return null;
+  if (typeof v === 'string' && v.trim() === '') return null;
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
+}
+
+/** null, undefined y texto vacío no son un punto. Number(null) es 0 y no cuenta. */
+export function hasCoords(biz) {
+  if (!biz) return false;
+  const lat = numOrNull(biz.lat);
+  const lng = numOrNull(biz.lng);
+  if (lat == null || lng == null) return false;
+  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
 }
 
 /** Saca latitud y longitud de una liga de Google Maps, cuando vienen escritas. */
@@ -301,13 +306,15 @@ export async function mountPlaceEditor(model) {
   try {
     const L = await loadLeaflet();
     if (!document.getElementById('place-map')) return;
-    const lat = hasCoords(model) ? Number(model.lat) : 19.0414;
-    const lng = hasCoords(model) ? Number(model.lng) : -98.2063;
+    const placed = hasCoords(model);
+    const lat = placed ? Number(model.lat) : PUEBLA.lat;
+    const lng = placed ? Number(model.lng) : PUEBLA.lng;
+    const zoom = placed ? 16 : PUEBLA.zoom;
     const map = L.map(box, {
       zoomControl: false,
       attributionControl: true,
       scrollWheelZoom: false,
-    }).setView([lat, lng], hasCoords(model) ? 16 : 13);
+    }).setView([lat, lng], zoom);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap',
@@ -337,7 +344,7 @@ export async function mountPlaceEditor(model) {
       marker = null;
       map._marker = null;
     };
-    if (hasCoords(model)) ensureMarker(Number(model.lat), Number(model.lng));
+    if (placed) ensureMarker(Number(model.lat), Number(model.lng));
     map.on('click', (ev) => {
       const ll = ev.latlng;
       ensureMarker(ll.lat, ll.lng);
@@ -347,7 +354,13 @@ export async function mountPlaceEditor(model) {
       lookupReverse(ll.lat, ll.lng);
     });
     liveMap = map;
-    setCoordsAttr(box, hasCoords(model) ? lat : null, hasCoords(model) ? lng : null);
+    setCoordsAttr(box, placed ? lat : null, placed ? lng : null);
+    map.invalidateSize();
+    map.setView([lat, lng], zoom, { animate: false });
+    box.setAttribute('data-view-lat', String(lat));
+    box.setAttribute('data-view-lng', String(lng));
+    box.setAttribute('data-zoom', String(zoom));
+    box.setAttribute('data-ready', '1');
     setTimeout(() => { if (liveMap === map) map.invalidateSize(); }, 60);
   } catch (err) {
     showMsg('No se pudo cargar el mapa. La dirección escrita sí se guarda.');
@@ -358,9 +371,9 @@ export async function mountPlaceView() {
   destroyMap();
   const box = document.getElementById('place-map');
   if (!box || box.getAttribute('data-mode') !== 'view') return;
-  const lat = Number(box.getAttribute('data-lat'));
-  const lng = Number(box.getAttribute('data-lng'));
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+  const lat = numOrNull(box.getAttribute('data-lat'));
+  const lng = numOrNull(box.getAttribute('data-lng'));
+  if (!hasCoords({ lat, lng })) return;
   const unlock = document.querySelector('[data-map-unlock]');
   try {
     const L = await loadLeaflet();
