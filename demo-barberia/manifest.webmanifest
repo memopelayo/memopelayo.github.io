@@ -1,12 +1,12 @@
 {
-  "name": "Barbería Don Chucho · Demo",
+  "name": "Agenda en línea · Demo",
   "short_name": "Don Chucho",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1B2A4A",
-  "theme_color": "#1B2A4A",
+  "background_color": "#FAFAF9",
+  "theme_color": "#FAFAF9",
   "lang": "es-MX",
   "icons": [
     { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
