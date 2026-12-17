@@ -5,9 +5,10 @@ export function brandSrc(file) {
   return (admin ? '../' : '') + 'assets/brand/' + file;
 }
 
-export function mascotHtml(size, testid) {
+export function mascotHtml(size, testid, file, cls) {
   const h = size || 68;
-  return '<img class="mascot" data-testid="' + (testid || 'mascot') + '" alt="" src="' + brandSrc('mascot-temporu-verde.webp') + '" height="' + h + '" style="height:' + h + 'px">';
+  const src = brandSrc(file || 'mascot-temporu-verde.webp');
+  return '<img class="' + (cls || 'mascot') + '" data-testid="' + (testid || 'mascot') + '" alt="" src="' + src + '" height="' + h + '" style="height:' + h + 'px">';
 }
 
 export function sealHtml() {

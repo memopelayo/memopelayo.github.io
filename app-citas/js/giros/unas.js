@@ -4,6 +4,8 @@ export default {
   label: 'Uñas',
   description: 'Manos, pies y diseño.',
   icon: 'hand-heart',
+  mascotSelector: 'poses/unas-selector.webp',
+  mascotConfirmed: 'poses/unas-confirmada.webp',
   kicker: 'Estudio de uñas',
   vocab: {
     staffOne: 'Manicurista',

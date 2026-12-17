@@ -4,6 +4,8 @@ export default {
   label: 'Salón',
   description: 'Corte, color y peinado.',
   icon: 'flower-lotus',
+  mascotSelector: 'poses/salon-selector.webp',
+  mascotConfirmed: 'poses/salon-confirmada.webp',
   kicker: 'Salón de belleza',
   vocab: {
     staffOne: 'Estilista',

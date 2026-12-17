@@ -4,6 +4,8 @@ export default {
   label: 'Barbería',
   description: 'Cortes, barba y afeitado.',
   icon: 'scissors',
+  mascotSelector: 'poses/barberia-selector.webp',
+  mascotConfirmed: 'poses/barberia-confirmada.webp',
   kicker: 'Barbería',
   vocab: {
     staffOne: 'Barbero',

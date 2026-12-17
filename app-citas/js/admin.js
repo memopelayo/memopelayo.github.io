@@ -105,10 +105,11 @@ function renderGiro() {
   const cards = GIROS.map((g) => {
     const on = g.id === alta.giroId;
     return '<button type="button" class="choice' + (on ? ' on' : '') + '" data-giro="' + g.id + '" data-testid="giro-' + g.id + '">'
-      + '<span class="si">' + ic(g.icon, 22) + '</span><span class="t"><b>' + esc(g.label) + '</b><small>' + esc(g.description) + '</small></span>'
+      + mascotHtml(52, 'pose-' + g.id, g.mascotSelector, 'pose')
+      + '<span class="t"><b>' + esc(g.label) + '</b><small>' + esc(g.description) + '</small></span>'
       + '<span class="radio">' + (on ? ic('check', 13, '#fff') : '') + '</span></button>';
   }).join('');
-  return flowTop() + '<div class="scroll pad-action"><div class="pad"><div class="hello">' + mascotHtml(52, 'mascot-welcome')
+  return flowTop() + '<div class="scroll pad-action"><div class="pad"><div class="hello">' + mascotHtml(52, 'mascot-welcome', giro().mascotSelector)
     + '<div class="copy"><div class="eyebrow">Paso 1 de ' + STEPS + '</div>'
     + '<h1 class="h1" style="margin-top:8px">¿Qué tipo de negocio es?</h1></div></div>'
     + '<p class="sub">Esto define cómo se habla, los servicios de inicio y los colores. Luego se puede ajustar.</p>'
@@ -118,8 +119,9 @@ function renderGiro() {
 
 function renderNegocio() {
   const g = giro();
-  return flowTop() + '<div class="scroll pad-action"><div class="pad"><div class="eyebrow">Paso 2 de ' + STEPS + '</div>'
-    + '<h1 class="h1" style="margin-top:8px">Nombre, liga y horario</h1>'
+  return flowTop() + '<div class="scroll pad-action"><div class="pad"><div class="hello">' + mascotHtml(48, 'mascot-negocio', 'poses/general-maletin.webp')
+    + '<div class="copy"><div class="eyebrow">Paso 2 de ' + STEPS + '</div>'
+    + '<h1 class="h1" style="margin-top:8px">Nombre, liga y horario</h1></div></div>'
     + '<p class="sub">La liga es la dirección que van a compartir. ' + esc(g.kicker) + '.</p>'
     + '<div class="form">'
     + '<div class="f"><label for="biz-name">Nombre del negocio</label><div class="inp">' + ic('storefront', 18)
@@ -248,8 +250,9 @@ function renderHome() {
       + '<button type="button" class="btn ghost sm" data-remove="' + esc(b.id) + '">' + ic('trash', 16) + 'Quitar de este aparato</button>'
       + '</div></article>';
   }).join('');
-  return '<div class="scroll"><div class="pad" style="padding-top:calc(28px + var(--sat))"><div class="eyebrow">Para quien instala</div>'
-    + '<h1 class="h1" style="margin-top:8px">Alta de negocio</h1>'
+  return '<div class="scroll"><div class="pad" style="padding-top:calc(28px + var(--sat))"><div class="hello">' + mascotHtml(48, 'mascot-negocios', 'poses/general-maletin.webp')
+    + '<div class="copy"><div class="eyebrow">Para quien instala</div>'
+    + '<h1 class="h1" style="margin-top:8px">Alta de negocio</h1></div></div>'
     + '<p class="sub">Aquí das de alta los negocios de este aparato. El dueño no ve esta pantalla: abre directo su agenda, con todo ya configurado.</p>'
     + (cards || '<div class="empty">Todavía no hay negocios en este aparato.</div>')
     + '<div class="btn-row"><button type="button" class="btn primary" data-new data-testid="new-business">' + ic('plus', 18) + 'Nueva alta</button></div>'
