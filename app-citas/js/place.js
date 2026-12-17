@@ -3,7 +3,11 @@
  * Nominatim (OpenStreetMap) busca direcciones, sin llave.
  * Política de uso: como máximo una consulta por segundo, y solo cuando
  * alguien escribe. Leaflet y los mosaicos también salen de OSM, sin llave.
+ * El color del mapa es un filtro de CSS sobre esos mosaicos, según el giro.
  */
+
+import { getGiro } from './giros/index.js';
+import { ic } from './icons.js';
 
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
 const LEAFLET = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
@@ -110,13 +114,55 @@ function loadLeaflet() {
   return leafletPromise;
 }
 
+function pinHtml() {
+  const giro = getGiro(document.body.dataset.giro || 'barberia');
+  const name = (giro && giro.icon) || 'scissors';
+  const tilt = name === 'scissors' ? 'transform:rotate(-18deg)' : '';
+  return '<span class="pin-mark" data-testid="place-pin">'
+    + '<svg class="pin-svg" viewBox="0 0 36 48" aria-hidden="true">'
+    + '<path d="M18 46.2S3.2 27.6 3.2 16.6a14.8 14.8 0 1 1 29.6 0C32.8 27.6 18 46.2 18 46.2z"/>'
+    + '</svg>'
+    + '<span class="pin-glyph">' + ic(name, 15, '#fff', tilt) + '</span>'
+    + '</span>';
+}
+
 function pinIcon(L) {
   return L.divIcon({
     className: 'pin',
-    html: '<span class="pin-dot" data-testid="place-pin"></span>',
-    iconSize: [28, 36],
-    iconAnchor: [14, 34],
+    html: pinHtml(),
+    iconSize: [36, 48],
+    iconAnchor: [18, 46],
   });
+}
+
+function addTiles(L, map) {
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(map);
+  if (map.attributionControl) map.attributionControl.setPrefix('');
+}
+
+function addZoom(L, map) {
+  const Zoom = L.Control.extend({
+    options: { position: 'topright' },
+    onAdd() {
+      const wrap = L.DomUtil.create('div', 'map-zoom');
+      wrap.innerHTML = '<button type="button" data-zoom="in" aria-label="Acercar" data-testid="map-zoom-in">' + ic('plus', 16) + '</button>'
+        + '<button type="button" data-zoom="out" aria-label="Alejar" data-testid="map-zoom-out">' + ic('minus', 16) + '</button>';
+      L.DomEvent.disableClickPropagation(wrap);
+      L.DomEvent.disableScrollPropagation(wrap);
+      wrap.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button');
+        if (!btn || !wrap.contains(btn)) return;
+        ev.preventDefault();
+        if (btn.getAttribute('data-zoom') === 'in') map.zoomIn();
+        else map.zoomOut();
+      });
+      return wrap;
+    },
+  });
+  map.addControl(new Zoom());
 }
 
 export function destroyMap() {
@@ -315,10 +361,8 @@ export async function mountPlaceEditor(model) {
       attributionControl: true,
       scrollWheelZoom: false,
     }).setView([lat, lng], zoom);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap',
-    }).addTo(map);
+    addTiles(L, map);
+    addZoom(L, map);
     let marker = null;
     function wire(m) {
       m.off('dragend');
@@ -388,10 +432,7 @@ export async function mountPlaceView() {
       boxZoom: false,
       keyboard: false,
     }).setView([lat, lng], 16);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap',
-    }).addTo(map);
+    addTiles(L, map);
     L.marker([lat, lng], { icon: pinIcon(L), interactive: false }).addTo(map);
     map.touchZoom.disable();
     liveMap = map;
