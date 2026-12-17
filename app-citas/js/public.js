@@ -5,6 +5,7 @@ import { applyTheme, bindSheet, closeSheet, openSheet, toast } from './dom.js';
 import { getGiro, hasModule } from './giros/index.js';
 import { ic } from './icons.js';
 import { isReadOnly } from './plans.js';
+import { destroyMap, mountPlaceView, placeViewHtml } from './place.js';
 import {
   addDays, addMinutes, cap, digits, DOW_S, dow, durTxt, esc, longDate, money, phoneOk, qs, t12, todayISO, uid, uniqueCode,
 } from './util.js';
@@ -25,7 +26,9 @@ function citaUrl(code) {
 }
 
 function render(html) {
+  destroyMap();
   document.getElementById('app').innerHTML = html;
+  mountPlaceView();
 }
 
 function missing(msg) {
@@ -68,6 +71,7 @@ function renderServices() {
   const s = (state.services || []).find((x) => x.id === book.serviceId) || activeServices(state)[0];
   return head(1) + '<div class="scroll pad-action"><div class="pad"><div class="eyebrow">' + esc(giro.kicker) + '</div>'
     + '<h1 class="h1" style="margin-top:8px">' + esc(v().serviceQuestion) + '</h1>'
+    + placeViewHtml(state.business)
     + '<div class="list" style="margin-top:16px">' + rows + '</div></div></div>'
     + '<div class="actionbar"><div class="sum"><span>' + esc(s ? s.name : '') + '</span><b>' + (s ? money(s.price) : '') + '</b></div>'
     + '<button type="button" class="btn primary" data-next data-testid="wizard-next" data-check-visible="1">Continuar ' + ic('arrow-right', 18) + '</button></div>';
@@ -91,7 +95,6 @@ function renderHorario() {
       + '<span class="w">' + DOW_S[dow(ds)] + '</span><span class="n">' + ds.slice(8) + '</span></button>';
   }).join('');
   const slots = freeSlots(state, book.staffId, book.date, dur, null);
-  const anyFree = slots.some((s) => s.free);
   const slotBtns = slots.map((s) => {
     const on = s.free && book.start === s.start;
     return '<button type="button" class="slot' + (on ? ' on' : '') + '" data-slot="' + s.start + '" data-testid="slot" data-start="' + s.start + '" data-end="' + s.end + '"'
@@ -105,7 +108,7 @@ function renderHorario() {
     + (showStaff ? '<div class="sec"><h3>' + esc(v().staffOne) + '</h3></div><div class="staffs">' + staffBtns + '</div>' : '')
     + '<div class="sec"><h3>Día</h3></div><div class="days">' + dayBtns + '</div>'
     + '<div class="sec"><h3>Hora</h3><span class="m2">' + esc(svcName(book.serviceId)) + ' · ' + durTxt(dur) + '</span></div>'
-    + (anyFree ? '<div class="slots">' + slotBtns + '</div>' : '<div class="empty">' + empty + '</div>')
+    + (slots.length ? '<div class="slots">' + slotBtns + '</div>' : '<div class="empty">' + empty + '</div>')
     + '</div></div>'
     + '<div class="actionbar"><div class="sum"><span>' + (ok ? cap(longDate(book.date)) + ' · ' + t12(book.start) : 'Elige una hora libre') + '</span><b>' + money((state.services.find((x) => x.id === book.serviceId) || {}).price || 0) + '</b></div>'
     + '<button type="button" class="btn primary" data-next data-testid="wizard-next" data-check-visible="1"' + (ok ? '' : ' disabled') + '>Continuar ' + ic('arrow-right', 18) + '</button></div>';
@@ -140,6 +143,7 @@ function renderDone(appt) {
     + '<h1 class="h1" style="margin-top:16px;text-align:center">Listo, te esperamos</h1>'
     + '<p class="sub" style="text-align:center">Quedó apartada, ' + esc(appt.clientName.split(' ')[0]) + '. Guarda tu código por si necesitas cambiarla.</p>'
     + ticket(appt)
+    + placeViewHtml(state.business)
     + '<div class="code" data-testid="booking-code">' + esc(appt.code) + '</div>'
     + '<div class="linkbox"><div class="k">Tu liga personal</div><div class="u" data-testid="manage-link">' + esc(manage) + '</div>'
     + '<a class="btn outline" href="' + esc(manage) + '">' + ic('pencil-simple', 18) + esc(v().changeAppointment) + ' o cancelar</a>'
@@ -160,7 +164,8 @@ function ticket(appt) {
 function renderPaused() {
   return '<div class="scroll"><div class="pad" style="padding-top:calc(36px + var(--sat))">' + mark()
     + '<h1 class="h1" style="margin-top:16px">' + esc(state.business.name) + '</h1>'
-    + '<p class="sub" data-testid="booking-paused">Por ahora no estamos tomando citas nuevas. Si ya tienes una, usa la liga que te mandamos para verla.</p></div></div>';
+    + '<p class="sub" data-testid="booking-paused">Por ahora no estamos tomando citas nuevas. Si ya tienes una, usa la liga que te mandamos para verla.</p>'
+    + placeViewHtml(state.business) + '</div></div>';
 }
 
 function paintBook() {
@@ -239,7 +244,7 @@ function renderCita() {
   }
   return '<div class="scroll"><div class="pad" style="padding-top:calc(24px + var(--sat))"><div class="eyebrow">' + esc(v().yourAppointment) + '</div>'
     + '<h1 class="h1" style="margin-top:8px">' + (alive ? 'Hola, ' + esc(appt.clientName.split(' ')[0]) : 'Cita cancelada') + '</h1>'
-    + ticket(appt) + extra + '</div></div>';
+    + ticket(appt) + placeViewHtml(state.business) + extra + '</div></div>';
 }
 
 function renderChange() {

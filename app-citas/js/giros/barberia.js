@@ -65,6 +65,11 @@ export default {
     yaTeToca: true,
     sinCita: true,
   },
+  examplePlace: {
+    address: 'Calle Ejemplo 120, Centro Histórico, Puebla',
+    lat: 19.0437,
+    lng: -98.198,
+  },
   defaultServices: [
     { name: 'Corte clásico', category: 'Corte', durationMin: 45, price: 180, icon: 'scissors', note: '' },
     { name: 'Corte y barba', category: 'Corte', durationMin: 70, price: 280, icon: 'sparkle', note: '' },

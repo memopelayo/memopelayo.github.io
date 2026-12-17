@@ -2,13 +2,14 @@
 import {
   activeServices, activeStaff, assignStaff, daySchedule, durationFor, nextWalkin, serviceById, staffById, staffFree,
 } from './availability.js';
-import { catOptions, durOptions, hoursEditor, hoursError, readHours, toggleDay } from './bits.js';
+import { catOptions, colorPickerHtml, durOptions, hoursEditor, hoursError, readHours, syncColorPicker, toggleDay } from './bits.js';
 import { createData } from './data/index.js';
 import { applyTheme, bindSheet, closeSheet, copyText, fileToLogo, openSheet, toast } from './dom.js';
 import { getGiro, hasModule } from './giros/index.js';
 import { ic } from './icons.js';
 import { msgConfirm, msgDue, msgReminder, waHref } from './messages.js';
 import { getPlan, isReadOnly, planNameHtml } from './plans.js';
+import { destroyMap, mountPlaceEditor, mountPlaceView, placeEditorHtml, placeViewHtml } from './place.js';
 import { loadExample, wipeOperations } from './seed.js';
 import {
   addDays, addMinutes, cap, diffDays, digits, DOW_L, DOW_S, dow, durTxt, esc, firstName,
@@ -513,6 +514,7 @@ function timeOpts(selected) {
 
 function screenAjustes() {
   const b = state.business;
+  ui.place = { address: b.address || '', lat: b.lat == null ? null : b.lat, lng: b.lng == null ? null : b.lng };
   const plan = getPlan(b.plan);
   const hours = [1, 2, 3, 4, 6, 12, 24].map((n) => '<option value="' + n + '"' + (Number(b.cancelHours) === n ? ' selected' : '') + '>' + n + ' horas antes</option>').join('');
   const pro = plan.branches === 'proximamente'
@@ -528,15 +530,15 @@ function screenAjustes() {
     + '<button type="button" class="btn outline sm" data-copy="' + esc(bookUrl()) + '">' + ic('link', 16) + 'Copiar</button></div>'
     + '<div class="hcard"><div class="hh">Plan ' + planNameHtml(plan) + '</div><p class="sub" style="margin-top:0">' + esc(plan.summary) + ' Precio por definir. Lo cambia quien te instaló la agenda.</p>' + pro + '</div>'
     + '<div class="form" id="settings-form"><div class="f"><label for="set-name">Nombre</label><div class="inp"><input id="set-name" value="' + esc(b.name) + '"' + (ro() ? ' disabled' : '') + '></div></div>'
-    + '<div class="f"><label for="set-address">Dirección</label><div class="inp"><input id="set-address" value="' + esc(b.address || '') + '" placeholder="Colonia, Puebla"' + (ro() ? ' disabled' : '') + '></div></div>'
     + '<div class="f"><label for="set-wa"><i>WhatsApp</i> del negocio</label><div class="inp"><span class="pre">+52</span><input id="set-wa" inputmode="numeric" value="' + esc(b.whatsapp || '') + '"' + (ro() ? ' disabled' : '') + '></div></div>'
     + '<div class="f"><label for="set-slug">Liga corta</label><div class="inp"><input id="set-slug" value="' + esc(b.slug) + '"' + (ro() ? ' disabled' : '') + '></div></div>'
     + '<div class="f"><label for="set-cancel">Cambios del cliente</label><div class="inp"><select id="set-cancel"' + (ro() ? ' disabled' : '') + '>' + hours + '</select></div></div></div>'
+    + (ro() ? placeViewHtml(b) : placeEditorHtml(ui.place))
     + hoursEditor(b.hours)
     + '<div class="sec"><h3>Color y logo</h3></div>'
     + '<div class="logo-row">' + logoMark(64)
     + '<label class="btn outline sm filebtn" style="width:auto;padding:0 14px">Cambiar logo<input id="set-logo" type="file" accept="image/*"' + (ro() ? ' disabled' : '') + '></label>'
-    + '<input class="colorpick" id="set-color" type="color" value="' + esc(b.brandColor || giro.palette.acc) + '" aria-label="Color"' + (ro() ? ' disabled' : '') + '></div>'
+    + colorPickerHtml('set-color', b.brandColor || giro.palette.acc, giro.accentChoices, ro()) + '</div>'
     + '<p class="err" id="err" hidden></p>'
     + '<div class="btn-row"><button type="button" class="btn primary" data-save-settings data-testid="save-settings"' + (ro() ? ' disabled' : '') + '>Guardar ajustes</button>'
     + '<button type="button" class="btn outline" data-seed data-testid="seed"' + (ro() ? ' disabled' : '') + '>' + ic('sparkle', 18) + 'Cargar datos de ejemplo</button>'
@@ -562,7 +564,12 @@ function render() {
     ajustes: screenAjustes,
   };
   const fn = map[ui.screen] || screenAgenda;
+  destroyMap();
   document.getElementById('app').innerHTML = fn();
+  if (ui.screen === 'ajustes') {
+    if (ro()) mountPlaceView();
+    else mountPlaceEditor(ui.place);
+  }
 }
 
 function openNew() {
@@ -710,7 +717,10 @@ async function saveSettings() {
   if (hErr) { showErr(hErr); return; }
   state.business.name = name;
   state.business.slug = slug;
-  state.business.address = document.getElementById('set-address').value.trim();
+  const addr = document.getElementById('place-address');
+  state.business.address = addr ? addr.value.trim() : ((ui.place && ui.place.address) || '');
+  state.business.lat = ui.place && ui.place.lat != null && ui.place.lat !== '' ? Number(ui.place.lat) : null;
+  state.business.lng = ui.place && ui.place.lng != null && ui.place.lng !== '' ? Number(ui.place.lng) : null;
   state.business.whatsapp = digits(wa);
   state.business.cancelHours = Number(document.getElementById('set-cancel').value) || 2;
   state.business.hours = hours;
@@ -833,6 +843,7 @@ document.getElementById('app').addEventListener('change', async (e) => {
   if (e.target.id === 'set-color') {
     state.business.brandColor = e.target.value;
     applyTheme(giro, e.target.value);
+    syncColorPicker(e.target, giro.accentChoices);
   }
 });
 

@@ -65,6 +65,11 @@ export default {
     yaTeToca: true,
     sinCita: true,
   },
+  examplePlace: {
+    address: 'Calle Muestra 18, Analco, Puebla',
+    lat: 19.0364,
+    lng: -98.1868,
+  },
   defaultServices: [
     { name: 'Esmalte en gel, manos', category: 'Manos', durationMin: 60, price: 280, icon: 'paint-brush', note: '' },
     { name: 'Uñas acrílicas', category: 'Manos', durationMin: 90, price: 480, icon: 'sparkle', note: 'largo natural' },
