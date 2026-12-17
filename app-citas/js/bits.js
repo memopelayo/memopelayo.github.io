@@ -84,3 +84,36 @@ export function catOptions(cats, selected) {
   if (selected && list.indexOf(selected) < 0) list.push(selected);
   return list.map((c) => '<option value="' + esc(c) + '"' + (c === selected ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
 }
+
+export function normColor(c) {
+  let s = String(c || '').trim().toLowerCase();
+  if (/^#[0-9a-f]{3}$/.test(s)) s = '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+  return s;
+}
+
+export function colorIsCustom(value, presets) {
+  const current = normColor(value);
+  return !(presets || []).some((p) => normColor(p) === current);
+}
+
+/** Círculo arcoíris. El input nativo queda invisible para que Safari no lo aplaste. */
+export function colorPickerHtml(id, value, presets, disabled) {
+  const current = normColor(value);
+  const safe = /^#[0-9a-f]{6}$/.test(current) ? current : '#1b2a4a';
+  const custom = colorIsCustom(safe, presets);
+  return '<label class="swatch colorpick' + (custom ? ' on' : '') + '" data-testid="color-any">'
+    + '<input type="color" id="' + id + '" value="' + safe + '" aria-label="Elegir cualquier color"' + (disabled ? ' disabled' : '') + '>'
+    + '<span class="colorpick-plus">' + ic('plus', 14) + '</span>'
+    + '<span class="colorpick-dot" style="background:' + safe + '"></span>'
+    + '</label>';
+}
+
+export function syncColorPicker(input, presets) {
+  const label = input && input.closest ? input.closest('.colorpick') : null;
+  if (!label) return;
+  const custom = colorIsCustom(input.value, presets);
+  label.classList.toggle('on', custom);
+  const dot = label.querySelector('.colorpick-dot');
+  const hex = normColor(input.value);
+  if (dot && /^#[0-9a-f]{6}$/.test(hex)) dot.style.background = hex;
+}

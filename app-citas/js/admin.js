@@ -2,7 +2,8 @@
  * Alta de negocio. La usa quien instala la agenda (Memo), no el dueño.
  * Desde aquí se crean varios negocios en el mismo aparato y se cambia de uno a otro.
  */
-import { hoursEditor, hoursError, personRow, readHours, toggleDay, durOptions, catOptions } from './bits.js';
+import { hoursEditor, hoursError, personRow, readHours, toggleDay, durOptions, catOptions, colorPickerHtml, syncColorPicker, normColor } from './bits.js';
+import { destroyMap, mountPlaceEditor, placeEditorHtml } from './place.js';
 import { createData } from './data/index.js';
 import { applyTheme, bindSheet, closeSheet, copyText, fileToLogo, openSheet, toast } from './dom.js';
 import { GIROS, getGiro } from './giros/index.js';
@@ -35,6 +36,9 @@ function blank() {
     hours: hoursFromGiro(giro),
     services: giro.defaultServices.map((s) => Object.assign({}, s)),
     staff: [{ name: '' }],
+    address: '',
+    lat: null,
+    lng: null,
     plan: 'solo',
     brandColor: giro.palette.acc,
     logoDataUrl: null,
@@ -58,6 +62,8 @@ function capture() {
     const slug = document.getElementById('biz-slug');
     if (name) alta.name = name.value;
     if (slug) alta.slug = slug.value;
+    const addr = document.getElementById('place-address');
+    if (addr) alta.address = addr.value.trim();
     alta.hours = readHours(alta.hours);
   }
   if (alta.step === 2) {
@@ -105,7 +111,7 @@ function renderGiro() {
     + '<h1 class="h1" style="margin-top:8px">¿Qué tipo de negocio es?</h1>'
     + '<p class="sub">Esto define cómo se habla, los servicios de inicio y los colores. Luego se puede ajustar.</p>'
     + '<div class="giro-list">' + cards + '</div></div></div>'
-    + '<div class="actionbar"><button type="button" class="btn primary" data-next data-testid="wizard-next">Continuar ' + ic('arrow-right', 18) + '</button></div>';
+    + '<div class="actionbar"><button type="button" class="btn primary" data-next data-testid="wizard-next" data-check-visible="1">Continuar ' + ic('arrow-right', 18) + '</button></div>';
 }
 
 function renderNegocio() {
@@ -119,10 +125,11 @@ function renderNegocio() {
     + '<div class="f"><label for="biz-slug">Liga corta</label><div class="inp">' + ic('link', 18)
     + '<input id="biz-slug" data-testid="biz-slug" maxlength="40" autocapitalize="off" value="' + esc(alta.slug) + '" placeholder="navaja-norte"></div></div>'
     + '</div>'
+    + placeEditorHtml(alta)
     + hoursEditor(alta.hours)
     + '<p class="err" id="err" hidden></p>'
     + '</div></div>'
-    + '<div class="actionbar"><button type="button" class="btn primary" data-next data-testid="wizard-next">Continuar ' + ic('arrow-right', 18) + '</button></div>';
+    + '<div class="actionbar"><button type="button" class="btn primary" data-next data-testid="wizard-next" data-check-visible="1">Continuar ' + ic('arrow-right', 18) + '</button></div>';
 }
 
 function renderServicios() {
@@ -144,7 +151,7 @@ function renderServicios() {
     + rows
     + '<button type="button" class="btn outline" data-add-svc style="margin-top:8px">' + ic('plus', 18) + 'Agregar servicio</button>'
     + '<p class="err" id="err" hidden></p></div></div>'
-    + '<div class="actionbar"><button type="button" class="btn primary" data-next data-testid="wizard-next">Continuar ' + ic('arrow-right', 18) + '</button></div>';
+    + '<div class="actionbar"><button type="button" class="btn primary" data-next data-testid="wizard-next" data-check-visible="1">Continuar ' + ic('arrow-right', 18) + '</button></div>';
 }
 
 function renderEquipo() {
@@ -156,7 +163,7 @@ function renderEquipo() {
     + '<div class="list" style="margin-top:14px">' + rows + '</div>'
     + '<button type="button" class="btn outline" data-add-person style="margin-top:10px">' + ic('plus', 18) + 'Agregar persona</button>'
     + '<p class="err" id="err" hidden></p></div></div>'
-    + '<div class="actionbar"><button type="button" class="btn primary" data-next data-testid="wizard-next">Continuar ' + ic('arrow-right', 18) + '</button></div>';
+    + '<div class="actionbar"><button type="button" class="btn primary" data-next data-testid="wizard-next" data-check-visible="1">Continuar ' + ic('arrow-right', 18) + '</button></div>';
 }
 
 function renderPlan() {
@@ -173,7 +180,8 @@ function renderPlan() {
       + '</span><span class="radio">' + (on ? ic('check', 13, '#fff') : '') + '</span></button>';
   }).join('');
   const swatches = g.accentChoices.map((c) => {
-    return '<button type="button" class="swatch' + (alta.brandColor === c ? ' on' : '') + '" data-color="' + c + '" style="background:' + c + '" aria-label="Color ' + c + '"></button>';
+    const on = normColor(alta.brandColor) === normColor(c);
+    return '<button type="button" class="swatch' + (on ? ' on' : '') + '" data-color="' + c + '" style="background:' + c + '" aria-label="Color ' + c + '"></button>';
   }).join('');
   const logo = alta.logoDataUrl
     ? '<img id="logo-preview" alt="" src="' + alta.logoDataUrl + '" style="width:64px;height:64px;border-radius:50%;object-fit:cover">'
@@ -184,12 +192,12 @@ function renderPlan() {
     + '<div class="plan-list">' + cards + '</div>'
     + '<div class="sec"><h3>Color de acento</h3></div>'
     + '<div class="swatches">' + swatches
-    + '<input class="colorpick" type="color" id="color-free" value="' + esc(alta.brandColor) + '" aria-label="Otro color"></div>'
+    + colorPickerHtml('color-free', alta.brandColor, g.accentChoices) + '</div>'
     + '<div class="sec"><h3>Logo <span class="m2">opcional</span></h3></div>'
     + '<div class="logo-row">' + logo
     + '<label class="btn outline sm filebtn" style="width:auto;padding:0 16px">Subir logo<input id="logo-file" type="file" accept="image/*"></label></div>'
     + '<p class="err" id="err" hidden></p></div></div>'
-    + '<div class="actionbar"><button type="button" class="btn primary" data-next data-testid="wizard-next">Crear negocio ' + ic('check', 18) + '</button></div>';
+    + '<div class="actionbar"><button type="button" class="btn primary" data-next data-testid="wizard-next" data-check-visible="1">Crear negocio ' + ic('check', 18) + '</button></div>';
 }
 
 function linkCard(kicker, url, copyId, shareHref, shareId) {
@@ -247,11 +255,13 @@ function renderHome() {
 }
 
 function render() {
+  destroyMap();
   const app = document.getElementById('app');
   if (mode === 'wizard' && alta) {
     applyTheme(giro(), alta.brandColor);
     const views = [renderGiro, renderNegocio, renderServicios, renderEquipo, renderPlan, renderListo];
     app.innerHTML = views[alta.step]();
+    if (alta.step === 1) mountPlaceEditor(alta);
   } else {
     applyTheme(GIROS[0], null);
     app.innerHTML = renderHome();
@@ -319,7 +329,9 @@ async function finish() {
       name: alta.name.trim(),
       slug: alta.slug,
       giroId: g.id,
-      address: '',
+      address: (alta.address || '').trim(),
+      lat: alta.lat == null || alta.lat === '' ? null : Number(alta.lat),
+      lng: alta.lng == null || alta.lng === '' ? null : Number(alta.lng),
       whatsapp: '',
       hours: alta.hours,
       cancelHours: 2,
@@ -478,6 +490,11 @@ document.getElementById('app').addEventListener('input', (e) => {
   if (e.target.id === 'color-free') {
     alta.brandColor = e.target.value;
     applyTheme(giro(), alta.brandColor);
+    syncColorPicker(e.target, giro().accentChoices);
+    const chosen = normColor(e.target.value);
+    Array.prototype.forEach.call(document.querySelectorAll('.swatch[data-color]'), (btn) => {
+      btn.classList.toggle('on', normColor(btn.getAttribute('data-color')) === chosen);
+    });
   }
 });
 

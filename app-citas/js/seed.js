@@ -105,6 +105,12 @@ export function loadExample(state, giro) {
     });
   });
 
+  const spot = giro.examplePlace;
+  if (spot && (state.business.lat == null || state.business.lng == null)) {
+    state.business.address = spot.address;
+    state.business.lat = spot.lat;
+    state.business.lng = spot.lng;
+  }
   state.blocks.push({
     id: uid('blk'),
     staffId: 'all',

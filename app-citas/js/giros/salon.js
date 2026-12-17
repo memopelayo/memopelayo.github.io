@@ -65,6 +65,11 @@ export default {
     yaTeToca: true,
     sinCita: true,
   },
+  examplePlace: {
+    address: 'Av. Ejemplo 450, La Paz, Puebla',
+    lat: 19.0412,
+    lng: -98.2145,
+  },
   defaultServices: [
     { name: 'Corte', category: 'Corte', durationMin: 45, price: 350, icon: 'scissors', note: 'incluye secado' },
     { name: 'Tinte de raíz', category: 'Color', durationMin: 90, price: 750, icon: 'paint-brush', note: 'incluye secado' },
