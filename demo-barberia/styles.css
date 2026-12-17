@@ -377,3 +377,243 @@ em,i{font-style:italic}
 .scroll.pb-cta{padding-bottom:160px}
 .dl .r .k{background:none;border:0;border-radius:0;padding:0}
 .dl .r .k{min-width:62px}.dl .r{gap:9px}.dl .r .v{white-space:nowrap}
+
+/* ============================================================
+   Variante inspirada en Calendly: fondo casi blanco, mucho aire,
+   bordes suaves de 1 px, una sola familia sans (Plus Jakarta Sans)
+   manteniendo la jerarquía: títulos gruesos, texto ligero.
+   Acento: verde botella #1F4A3C
+   ============================================================ */
+@font-face{font-family:'Plus Jakarta Sans';src:url('assets/fonts/PlusJakartaSans-VariableFont_wght.ttf');font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:'Plus Jakarta Sans';src:url('assets/fonts/PlusJakartaSans-Italic-VariableFont_wght.ttf');font-weight:200 800;font-style:italic;font-display:swap}
+:root{
+ --ink:#14201B; --ink2:#1F2E27; --cream:#FAFAF8; --paper:#FFFFFF;
+ --terra:#1F4A3C; --terra-d:#16382D; --accent-soft:#E7EFEB; --accent-line:#BFD3CA;
+ --gold:#B5532A; --line:#E4E6E3; --muted:#66706B; --muted2:#9AA39E;
+ --green:#1F6B45;
+}
+html,body{background:var(--cream)}
+body{font-family:'Plus Jakarta Sans',sans-serif;font-weight:400;color:var(--ink)}
+.device,.app,.scr{background:var(--cream)}
+
+.h1{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:31px;line-height:1.1;letter-spacing:-.03em;font-variation-settings:normal}
+.brand-mini{font-family:'Plus Jakarta Sans',sans-serif;font-weight:400;font-size:14.5px;color:var(--muted)}
+.brand-mini b{font-weight:700;color:var(--ink)}
+.eyebrow{font-size:11px;letter-spacing:.14em;font-weight:700;color:var(--terra)}
+.btn{border-radius:12px;font-weight:700}
+.btn.primary{background:var(--terra);box-shadow:none}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.outline{border:1px solid #C9CFCB}
+.back{background:#fff}
+.steps span{background:#E1E4E1;height:4px}
+.steps span.on{background:var(--terra)}
+
+.demobar.dark{background:rgba(250,250,248,.94);border-bottom:1px solid #ECEDEB}
+.demobar.dark .seg{background:#EEF0EE;border:1px solid var(--line)}
+.demobar.dark .seg-b{color:var(--muted)}
+.demobar.dark .seg-b.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(20,32,27,.10)}
+.demobar.dark .reset{background:#fff}
+.demobar.light .seg{background:rgba(255,255,255,.85);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.demobar.light{color:var(--ink)}
+.demobar.light .seg-b{color:var(--muted)}
+.demobar.light .seg-b.on{background:var(--ink);color:#fff}
+.demobar.light .reset{border:1px solid var(--line);background:#fff}
+.bottom{background:linear-gradient(to bottom,rgba(250,250,248,0),var(--cream) 26%)}
+
+/* PORTADA clara */
+.scr.dark-bg{background:var(--cream);color:var(--ink)}
+.hero{height:auto;min-height:0;max-height:none;background:none;padding:calc(var(--bar) + var(--sat) + 54px) 20px 0;display:flex;flex-direction:column}
+.hero:after{display:none}
+.hero:before{content:'';order:2;display:block;height:190px;margin-top:22px;border-radius:18px;background:url('assets/local.jpg') center 60%/cover no-repeat;border:1px solid var(--line)}
+.ig{top:calc(var(--bar) + var(--sat) + 8px);border:1px solid var(--line);background:#fff;color:var(--ink)}
+.open{top:calc(var(--bar) + var(--sat) + 10px);border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:500}
+.brand{position:static;order:1;align-items:flex-start;text-align:left;color:var(--ink)}
+.brand .mono{display:none}
+.brand .kicker{margin-top:0;padding-left:0;letter-spacing:.16em;color:var(--terra);font-weight:700;font-size:11.5px}
+.brand h1{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:50px;line-height:1;letter-spacing:-.04em;margin-top:8px;color:var(--ink)}
+.brand h1 em{font-style:normal;font-weight:800;color:var(--terra)}
+.brand .tag{font-family:'Plus Jakarta Sans',sans-serif;font-style:italic;font-weight:400;font-size:16px;color:var(--muted);margin-top:10px}
+.home-body{background:var(--cream);color:var(--ink);padding:18px 20px calc(28px + var(--sab))}
+.facts{color:#3C4742;gap:10px}
+.facts .ic{color:var(--terra)}
+.cta{margin-top:20px}
+.cta .btn{background:var(--terra);color:#fff}
+.svcs{margin-top:30px}
+.svcs .hd h2{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:19px;letter-spacing:-.02em}
+.svcs .hd button{color:var(--terra);font-weight:600}
+.svc{border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.svc .ic{color:var(--terra)}
+.svc .p{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px;color:var(--ink);letter-spacing:-.02em}
+.svc .d{color:var(--muted)}
+.home-foot .btn{border:1px solid #C9CFCB;color:var(--ink);background:#fff}
+.home-tag{color:#98A09B}
+
+/* SERVICIOS */
+.row{background:#fff;border-radius:14px;padding:14px}
+.row.sel{border:1px solid var(--terra);background:#fff;box-shadow:0 0 0 1px var(--terra)}
+.ibox{background:#F1F3F1;color:var(--ink)}
+.row.sel .ibox{background:var(--accent-soft);color:var(--terra)}
+.row .n{font-weight:700;letter-spacing:-.01em}
+.row .p{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:19px;letter-spacing:-.02em}
+.radio{border:1.5px solid #C9CFCB}
+
+/* BARBERO / DÍA / HORA */
+.sec{margin:24px 0 12px}
+.sec h3{font-size:13px;letter-spacing:0;text-transform:none;font-weight:700;color:var(--ink)}
+.sec .m{font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:14px;color:var(--muted)}
+.bb{background:#fff;border-radius:14px}
+.bb.sel{border:1px solid var(--terra);box-shadow:0 0 0 1px var(--terra);background:#fff}
+.bb.sel .n{color:var(--terra)}
+.av{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700}
+.days{gap:2px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 6px}
+.day{border:none;background:transparent;border-radius:12px;padding:6px 0 4px;gap:6px}
+.day .w{font-size:10.5px;letter-spacing:.04em}
+.day .d{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--terra)}
+.day.sel{background:transparent;color:var(--ink)}
+.day.sel .w{color:var(--terra)}
+.day.sel .d{background:var(--terra);color:#fff}
+.slots{grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{height:46px;border-radius:99px;border:1px solid var(--accent-line);background:#fff;color:var(--terra);font-size:14.5px;font-weight:700}
+.slot.busy{color:#AEB5B1;border:1px solid #E6E8E6;background:#F4F5F4;text-decoration:line-through;font-weight:500}
+.slot.sel{background:var(--terra);border-color:var(--terra);color:#fff}
+.sw{border-radius:99px}
+.empty{border-color:#D5DAD7}
+
+/* DATOS */
+.res{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px}
+.res .k{color:var(--terra)}
+.res .s{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:-.02em}
+.res .m{color:#3C4742}
+.res .pr{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;color:var(--terra)}
+.res .wm{color:var(--terra);opacity:.06}
+.inp{background:#fff;border-color:#D5DAD7;border-radius:12px}
+.inp:focus-within{border:1px solid var(--terra);box-shadow:0 0 0 3px rgba(31,74,60,.12)}
+.note{background:#F1F3F1}
+
+/* CONFIRMACIÓN */
+.topc .t{font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:15px}
+.ring{border:1px solid var(--accent-line)}
+.ring:before{background:var(--accent-soft)}
+.ok .h1{font-size:32px}
+.ticket{background:#fff;border-radius:16px}
+.ticket .hd .n{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.ticket .hd .p{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800}
+.perf{border-top:1px solid var(--line)}
+.perf:before,.perf:after{display:none}
+.dl .r{border-bottom:1px solid #EEEFED}
+.dl .r .v{font-weight:600}
+.owner-cta{border-radius:16px;color:#fff}
+.owner-cta .a{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:17px}
+
+/* DUEÑO */
+.obar .n{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14.5px}
+.obar .n small{font-family:'Plus Jakarta Sans',sans-serif}
+.chip-owner{background:#fff}
+.ownernav{background:rgba(255,255,255,.97)}
+.datenav button{background:#fff}
+.st{background:#fff;border-radius:14px}
+.st.dark{background:var(--terra);border-color:var(--terra);color:#fff}
+.st.dark .k{color:#D5E3DD}
+.st.dark .v{color:#fff}
+.st.dark .s{color:#C3D5CD}
+.st .v{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:-.02em}
+.filters button{background:#fff;font-weight:600}
+.filters button.on{color:#fff}
+.newbanner{background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--terra-d)}
+.ap .ln:after{background:var(--cream)}
+.card{background:#fff;border-radius:12px}
+.card .c{font-weight:700}
+.card.new{background:#fff;border-color:var(--terra);box-shadow:0 0 0 3px rgba(31,74,60,.12)}
+
+/* recordatorios */
+.prog{border-radius:16px}
+.pring .tx{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800}
+.prog .a{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700}
+.rem{background:#fff;border-radius:14px}
+.rem.new{border-color:var(--terra);background:#fff;box-shadow:0 0 0 1px var(--terra)}
+.rem .tm b{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:-.02em}
+.rem .c{font-weight:700}
+.snd{border-radius:99px}
+
+.hist .p,.mp .b .n{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700}
+.hist .h.next{background:var(--accent-soft);border-color:var(--accent-line)}
+.sheet h3{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800}
+.msg-scr{background:#F1F3F1}
+.mh{background:#fff}
+.demo-tag{border-color:#D5DAD7}
+
+@media (min-width:760px) and (min-height:600px){
+  body{background:#EEF0EE}
+  .dn-k{color:var(--terra)}
+  .dn-t{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800}
+}
+
+/* ajustes tras revisión */
+.slots{grid-template-columns:repeat(4,1fr);gap:8px}
+.slot{height:44px;font-size:14px}
+.brand .tag{font-style:italic}
+.st.dark .k{color:#EAF2EE}
+.st.dark .k .ic{color:#EAF2EE !important}
+.st .k{background:none;border:0;border-radius:0;padding:0}
+/* lista de servicios más compacta para que quepa completa sobre el botón */
+.list{gap:8px;margin-top:16px}
+.row{padding:10px 14px}
+.ibox{width:40px;height:40px}
+
+/* ============================================================
+   Variante colores de barbería: fondo casi blanco, azul marino
+   como color principal y rojo solo como acento puntual.
+   Misma tipografía (Plus Jakarta Sans) y mismos pesos.
+   ============================================================ */
+:root{
+ --ink:#1B2A4A; --ink2:#24365C; --cream:#FAFAF9; --paper:#FFFFFF;
+ --terra:#1B2A4A; --terra-d:#14203A; --accent-soft:#E9EDF5; --accent-line:#C5CEDF;
+ --red:#C8102E; --red-soft:#FBE9EC;
+ --gold:#C8102E; --line:#E3E5EA; --muted:#5B6475; --muted2:#98A0AE;
+}
+.demobar.dark .seg-b.on{box-shadow:0 1px 2px rgba(27,42,74,.10)}
+.btn.outline,.home-foot .btn{border-color:#C9CED8}
+.ibox{background:#F1F2F5}
+.facts,.res .m{color:#3E4759}
+.home-tag{color:#98A0AE}
+.slot.busy{color:#A7ADBA;border-color:#E6E8EC;background:#F3F4F6}
+.empty,.inp{border-color:#D3D7DF}
+
+/* acento rojo, con moderación */
+/* horario elegido: píldora roja */
+.slot.sel{background:var(--red);border-color:var(--red);color:#fff}
+/* detalle sutil tipo poste de barbero junto a "BARBERÍA" */
+.brand .kicker{display:flex;align-items:center;gap:9px}
+.brand .kicker:before{content:'';display:block;width:26px;height:5px;border-radius:99px;
+ background:repeating-linear-gradient(115deg,#1B2A4A 0 5px,#FFFFFF 5px 8px,#C8102E 8px 13px,#FFFFFF 13px 16px);
+ box-shadow:0 0 0 1px #E3E5EA}
+
+/* ============================================================
+   Revisión antes de publicar: barra inferior opaca para que el
+   resumen no se encime con los horarios, y colores viejos
+   (café, verde, terracota, dorado) cambiados a azul marino.
+   El rojo queda solo en el horario elegido, el detalle del poste
+   y las insignias de notificación.
+   ============================================================ */
+.bottom{background:linear-gradient(to bottom,rgba(250,250,249,0) 0,var(--cream) 14px,var(--cream) 100%)}
+.scroll.pb-cta{padding-bottom:176px}
+
+.badge{background:var(--red)}
+.owner-cta .go{background:#fff;color:var(--ink)}
+.owner-cta .go .ic{background:var(--ink) !important}
+.owner-cta .b{color:#C9D3E6}
+.snd{border-color:var(--ink);color:var(--ink);background:#fff}
+.btn.green{background:var(--ink)}
+.bub.out{background:#E3E8F2;color:var(--ink)}
+.bub.draft{border-color:#8C9AB8;background:#EEF1F7;color:var(--ink)}
+.draft-lbl{color:var(--ink)}
+.draft-lbl:before,.draft-lbl:after{border-top-color:#C5CEDF}
+.cl .due{color:var(--ink);background:var(--accent-soft)}
+.tags span{background:#EEF0F4;color:#3E4759}
+.tags span.g{background:var(--accent-soft);color:var(--ink)}
+.notes{background:#F4F6FA;border-color:#D9DFEB}
+.notes .h{color:var(--ink)}
+.notes li:before{background:var(--ink)}
+.duebox .d{color:#C9D3E6}
+.b1{background:#fff;color:var(--ink)}
+.toast{background:var(--ink);color:#fff}

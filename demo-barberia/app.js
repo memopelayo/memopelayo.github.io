@@ -25,9 +25,9 @@ var SERVICES = [
 ];
 var BARBERS = [
   { id: 'any', name: 'Sin preferencia', short: 'Sin preferencia', role: 'El primero libre' },
-  { id: 'ch', name: 'Don Chucho', short: 'Chucho', role: 'Dueño', ini: 'Ch', bg: '#2E3B33', fg: '#F1E6D3', col: '#2E3B33' },
-  { id: 'lm', name: 'Luis', short: 'Luis', role: 'Barbero', ini: 'LM', bg: '#5A3A2A', fg: '#F6E3D8', col: '#A0603F' },
-  { id: 'mt', name: 'Marco', short: 'Marco', role: 'Barbero', ini: 'MT', bg: '#3B3A4A', fg: '#E6E3F1', col: '#5B5A78' }
+  { id: 'ch', name: 'Don Chucho', short: 'Chucho', role: 'Dueño', ini: 'Ch', bg: '#1B2A4A', fg: '#FFFFFF', col: '#1B2A4A' },
+  { id: 'lm', name: 'Luis', short: 'Luis', role: 'Barbero', ini: 'LM', bg: '#3A4A6B', fg: '#FFFFFF', col: '#3A4A6B' },
+  { id: 'mt', name: 'Marco', short: 'Marco', role: 'Barbero', ini: 'MT', bg: '#6B7690', fg: '#FFFFFF', col: '#6B7690' }
 ];
 var REAL_BARBERS = ['ch', 'lm', 'mt'];
 
@@ -321,7 +321,7 @@ SCREENS.horario = function () {
   var d = store.draft, s = svc(d.service);
   var bbs = BARBERS.map(function (b) {
     var sel = d.barber === b.id;
-    var av = b.id === 'any' ? '<div class="av" style="width:46px;height:46px;background:#EFE6D8">' + ic('users-three', 22, '#3A332B') + '</div>'
+    var av = b.id === 'any' ? '<div class="av" style="width:46px;height:46px;background:#EEF0F4">' + ic('users-three', 22, '#1B2A4A') + '</div>'
       : '<div class="av" style="width:46px;height:46px;background:' + b.bg + ';color:' + b.fg + ';font-size:16px">' + b.ini + '</div>';
     return '<button class="bb' + (sel ? ' sel' : '') + '" data-barber="' + b.id + '">' + av + '<div class="n">' + (b.id === 'any' ? 'Sin<br>preferencia' : b.name.replace(' ', '<br>')) + '</div><div class="r">' + b.role + '</div></button>';
   }).join('');
@@ -362,8 +362,8 @@ SCREENS.datos = function () {
   return topFlow(3) + '<div class="scroll pb-cta"><div class="wrap"><div class="eyebrow lbl">Paso 3 de 3</div><div class="h1">¿A nombre<br>de quién?</div>'
     + '<div class="sub" style="margin-top:10px">Solo tu nombre y tu <i>WhatsApp</i>. No necesitas crear cuenta ni bajar ninguna <i>app</i>.</div>'
     + '<div class="res"><div class="k">Tu cita</div><div class="pr">' + money(s.price) + '</div><div class="s">' + s.name + '</div><div class="m">'
-    + '<div>' + ic('calendar-blank', 16, '#E7C79A') + cap(longDate(d.date)) + ' · ' + t12p(d.time) + '</div>'
-    + '<div>' + ic('user', 16, '#E7C79A') + 'Con ' + b.name + (d.barber === 'any' ? ' (asignado)' : '') + ' · ' + durTxt(s.dur) + '</div></div>'
+    + '<div>' + ic('calendar-blank', 16, '#C9D3E6') + cap(longDate(d.date)) + ' · ' + t12p(d.time) + '</div>'
+    + '<div>' + ic('user', 16, '#C9D3E6') + 'Con ' + b.name + (d.barber === 'any' ? ' (asignado)' : '') + ' · ' + durTxt(s.dur) + '</div></div>'
     + '<div class="wm">' + ic('scissors', 110) + '</div></div>'
     + '<div class="form">'
     + '<div class="f"><label for="f-name">Tu nombre</label><div class="inp">' + ic('user', 19) + '<input id="f-name" autocomplete="name" value="' + esc(d.name) + '" placeholder="Nombre y apellido"></div></div>'
@@ -383,11 +383,11 @@ SCREENS.confirmacion = function () {
     + '<div class="ok"><div class="ring">' + ic('check', 36) + '</div><div class="h1">¡Listo, te esperamos!</div>'
     + '<div class="sub">Tu cita quedó apartada, ' + esc(firstName(bk.client)) + '. Te mandamos la confirmación por <i>WhatsApp</i>.</div></div>'
     + '<div class="ticket"><div class="hd"><div class="n">' + s.name + '</div><div class="p">' + money(bk.price) + '</div></div><div class="perf"></div><div class="dl">'
-    + '<div class="r">' + ic('calendar-blank', 19, '#B5502F') + '<span class="k">Día</span><span class="v">' + cap(longDate(bk.date)) + '</span></div>'
-    + '<div class="r">' + ic('clock', 19, '#B5502F') + '<span class="k">Hora</span><span class="v">' + t12p(bk.time) + ' · ' + durTxt(bk.dur) + '</span></div>'
-    + '<div class="r">' + ic('user', 19, '#B5502F') + '<span class="k">Barbero</span><span class="v">' + b.name + '</span></div>'
-    + '<div class="r">' + ic('phone', 19, '#B5502F') + '<span class="k"><i>WhatsApp</i></span><span class="v">+52 ' + esc(bk.phone) + '</span></div>'
-    + '<div class="r">' + ic('map-pin', 19, '#B5502F') + '<span class="k">Dónde</span><span class="v">Av. 25 Poniente 512</span></div>'
+    + '<div class="r">' + ic('calendar-blank', 19, '#1B2A4A') + '<span class="k">Día</span><span class="v">' + cap(longDate(bk.date)) + '</span></div>'
+    + '<div class="r">' + ic('clock', 19, '#1B2A4A') + '<span class="k">Hora</span><span class="v">' + t12p(bk.time) + ' · ' + durTxt(bk.dur) + '</span></div>'
+    + '<div class="r">' + ic('user', 19, '#1B2A4A') + '<span class="k">Barbero</span><span class="v">' + b.name + '</span></div>'
+    + '<div class="r">' + ic('phone', 19, '#1B2A4A') + '<span class="k"><i>WhatsApp</i></span><span class="v">+52 ' + esc(bk.phone) + '</span></div>'
+    + '<div class="r">' + ic('map-pin', 19, '#1B2A4A') + '<span class="k">Dónde</span><span class="v">Av. 25 Poniente 512</span></div>'
     + '</div></div>'
     + '<div class="acts"><button class="btn dark" data-ics>' + ic('calendar-plus', 20) + 'Agregar a mi calendario</button>'
     + '<button class="btn outline" data-map>' + ic('navigation-arrow', 19) + 'Cómo llegar</button></div>'
@@ -415,7 +415,7 @@ SCREENS.agenda = function () {
       + '<button class="card' + (a.isNew ? ' new' : '') + '" data-client-name="' + esc(a.client) + '" style="border-left-color:' + b.col + '"><div style="min-width:0"><div class="c">' + esc(a.client) + (a.isNew ? '<span class="pill-new">Nueva</span>' : '') + '</div><div class="s">' + s.name + ' · ' + money(a.price) + '</div></div>'
       + '<div class="b"><span class="av" style="background:' + b.bg + ';color:' + b.fg + '">' + b.ini + '</span>' + b.short + '</div></button></div>';
   }).join('');
-  var filters = [['all', 'Todos', ''], ['ch', 'Chucho', '#2E3B33'], ['lm', 'Luis', '#A0603F'], ['mt', 'Marco', '#5B5A78']].map(function (x) {
+  var filters = [['all', 'Todos', ''], ['ch', 'Chucho',  '#1B2A4A'], ['lm', 'Luis', '#3A4A6B'], ['mt', 'Marco', '#6B7690']].map(function (x) {
     return '<button data-filter="' + x[0] + '" class="' + (f === x[0] ? 'on' : '') + '">' + (x[2] ? '<i class="d" style="background:' + x[2] + '"></i>' : '') + x[1] + '</button>';
   }).join('');
   var days = dayList();
@@ -426,7 +426,7 @@ SCREENS.agenda = function () {
     + '<div class="datenav"><button data-day="-1" aria-label="Día anterior"' + (idx <= 0 ? ' style="opacity:.35"' : '') + '>' + ic('caret-left', 16) + '</button><button data-day="1" aria-label="Día siguiente"' + (idx >= days.length - 1 ? ' style="opacity:.35"' : '') + '>' + ic('caret-right', 16) + '</button></div></div>'
     + (newOnes.length ? '<div class="newbanner">' + ic('sparkle', 18) + '<span><b>' + (newOnes.length === 1 ? 'Nueva cita en línea' : newOnes.length + ' citas nuevas en línea') + ':</b> ' + newOnes.map(function (n) { return esc(n.client) + ' · ' + t12p(n.time); }).join(', ') + '</span></div>' : '')
     + '<div class="stats">'
-    + '<div class="st dark"><div class="k">' + ic('coins', 14, '#E7C79A') + 'Ingreso estimado</div><div class="v">' + money(income) + '</div><div class="s">Con todas las citas</div></div>'
+    + '<div class="st dark"><div class="k">' + ic('coins', 14, '#C9D3E6') + 'Ingreso estimado</div><div class="v">' + money(income) + '</div><div class="s">Con todas las citas</div></div>'
     + '<div class="st"><div class="k">' + ic('calendar-check', 14) + 'Citas</div><div class="v">' + all.length + '</div><div class="s">' + (date === TODAY ? attended + ' atendidas' : 'agendadas') + '</div></div>'
     + '<div class="st"><div class="k">' + ic('users-three', 14) + 'Barberos</div><div class="v">3</div><div class="s">en turno</div></div>'
     + '</div>'
@@ -452,12 +452,12 @@ SCREENS.recordatorios = function () {
   var pend = list.filter(function (a) { return !a.rem; });
   var done = list.filter(function (a) { return a.rem; });
   var C = 2 * Math.PI * 25;
-  var ring = '<div class="pring"><svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="rgba(245,239,229,.18)" stroke-width="3"/><circle cx="29" cy="29" r="25" fill="none" stroke="#E7C79A" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + (C * sent / Math.max(1, list.length)).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 29 29)"/></svg><div class="tx">' + sent + '/' + list.length + '</div></div>';
+  var ring = '<div class="pring"><svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="rgba(245,239,229,.18)" stroke-width="3"/><circle cx="29" cy="29" r="25" fill="none" stroke="#C9D3E6" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + (C * sent / Math.max(1, list.length)).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 29 29)"/></svg><div class="tx">' + sent + '/' + list.length + '</div></div>';
   function row(a) {
     var s = svc(a.service), b = barber(a.barber);
     return '<div class="rem' + (a.isNew ? ' new' : '') + '"><div class="tm"><b>' + t12(a.time) + '</b><small>' + per(a.time) + '</small></div>'
-      + '<div class="i"><div class="c">' + esc(a.client) + (a.isNew ? '<span class="pill-new">Nueva</span>' : '') + (a.confirmed ? '<span style="display:inline-flex;align-items:center;gap:3px;font-size:10.5px;color:#1F6B45;font-weight:500">' + ic('check-circle', 12) + 'Confirmó</span>' : '') + '</div><div class="s">' + s.name + ' · ' + b.short + '</div></div>'
-      + (a.rem ? '<button class="sent" data-rem="' + a.id + '">' + ic('checks', 16, '#1F6B45') + 'Enviado</button>' : '<button class="snd" data-rem="' + a.id + '">' + ic('whatsapp-logo', 17) + '<span>Enviar<br>recordatorio</span></button>')
+      + '<div class="i"><div class="c">' + esc(a.client) + (a.isNew ? '<span class="pill-new">Nueva</span>' : '') + (a.confirmed ? '<span style="display:inline-flex;align-items:center;gap:3px;font-size:10.5px;color:#1B2A4A;font-weight:500">' + ic('check-circle', 12) + 'Confirmó</span>' : '') + '</div><div class="s">' + s.name + ' · ' + b.short + '</div></div>'
+      + (a.rem ? '<button class="sent" data-rem="' + a.id + '">' + ic('checks', 16, '#1B2A4A') + 'Enviado</button>' : '<button class="snd" data-rem="' + a.id + '">' + ic('whatsapp-logo', 17) + '<span>Enviar<br>recordatorio</span></button>')
       + '</div>';
   }
   return '<div class="scroll pb-nav">' + ownerHead() + '<div class="pad">'
@@ -482,8 +482,8 @@ SCREENS.mensaje = function () {
       + '<div class="bub out">¡Claro, ' + esc(firstName(name)) + '! Te aparté tu lugar para ' + esc(m.svcName || 'tu servicio') + ' con ' + esc(m.barberName || 'tu barbero') + '.<span class="hr">10:15 a.m. ' + ic('checks', 14, '#3E7CA8') + '</span></div>'
       + '<div class="bub in">Perfecto, ahí nos vemos<span class="hr">10:16 a.m.</span></div>';
   return '<div class="mh"><button class="back" data-back aria-label="Atrás" style="width:36px;height:36px">' + ic('arrow-left', 18) + '</button>'
-    + '<div class="av" style="width:40px;height:40px;background:#5A3A2A;color:#F6E3D8;font-size:14px">' + esc(ini) + '</div>'
-    + '<div class="who"><div class="n">' + esc(name) + '</div><div class="s">Cliente · +52 ' + esc(phone) + '</div></div>' + ic('whatsapp-logo', 24, '#1F6B45') + '</div>'
+    + '<div class="av" style="width:40px;height:40px;background:#1B2A4A;color:#FFFFFF;font-size:14px">' + esc(ini) + '</div>'
+    + '<div class="who"><div class="n">' + esc(name) + '</div><div class="s">Cliente · +52 ' + esc(phone) + '</div></div>' + ic('whatsapp-logo', 24, '#1B2A4A') + '</div>'
     + '<div class="scroll pb-nav"><div class="sim"><span>Así se ve el mensaje en tu <i>WhatsApp</i></span></div>'
     + '<div class="chat">' + hist + '</div>'
     + '<div class="draft-lbl">' + (m.kind === 'return' ? 'Recordatorio de regreso' : 'Recordatorio listo para enviar') + '</div>'
@@ -502,10 +502,10 @@ SCREENS.clientes = function () {
   var newClients = store.bookings.filter(function (b) { return !clientByName(b.client); });
   var rows = list.map(function (c) {
     var last = histLabel(c.hist[0][0]);
-    return '<button class="cl" data-client="' + c.id + '"><div class="av" style="width:44px;height:44px;background:#2E3B33;color:#F1E6D3;font-size:15px">' + c.ini + '</div><div class="i"><div class="n">' + c.name + (c.due ? '<span class="due">Ya le toca</span>' : '') + '</div><div class="s">Última visita ' + last[0] + ' · ' + c.visits + ' visitas</div></div>' + ic('caret-right', 16, '#A39A8E') + '</button>';
+    return '<button class="cl" data-client="' + c.id + '"><div class="av" style="width:44px;height:44px;background:#1B2A4A;color:#FFFFFF;font-size:15px">' + c.ini + '</div><div class="i"><div class="n">' + c.name + (c.due ? '<span class="due">Ya le toca</span>' : '') + '</div><div class="s">Última visita ' + last[0] + ' · ' + c.visits + ' visitas</div></div>' + ic('caret-right', 16, '#A39A8E') + '</button>';
   }).join('');
   var nrows = (!q ? newClients : []).map(function (b) {
-    return '<button class="cl" data-newclient="' + b.id + '"><div class="av" style="width:44px;height:44px;background:#B5502F;color:#fff;font-size:15px">' + esc(b.client.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase()) + '</div><div class="i"><div class="n">' + esc(b.client) + '<span class="pill-new">Nuevo</span></div><div class="s">Agendó en línea · ' + longDate(b.date) + ', ' + t12p(b.time) + '</div></div>' + ic('caret-right', 16, '#A39A8E') + '</button>';
+    return '<button class="cl" data-newclient="' + b.id + '"><div class="av" style="width:44px;height:44px;background:#1B2A4A;color:#fff;font-size:15px">' + esc(b.client.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase()) + '</div><div class="i"><div class="n">' + esc(b.client) + '<span class="pill-new">Nuevo</span></div><div class="s">Agendó en línea · ' + longDate(b.date) + ', ' + t12p(b.time) + '</div></div>' + ic('caret-right', 16, '#A39A8E') + '</button>';
   }).join('');
   return '<div class="scroll pb-nav">' + ownerHead() + '<div class="pad">'
     + '<div class="eyebrow" style="margin-top:8px;margin-bottom:6px">Clientes</div><div class="h1" style="font-size:27px">' + (CLIENTS.length + newClients.length) + ' clientes</div>'
@@ -521,7 +521,7 @@ SCREENS.ficha = function () {
   if (!c && nb) {
     var s0 = svc(nb.service);
     return '<div class="scroll pb-nav">' + head + '<div class="pad">'
-      + '<div class="prof" style="margin-top:16px"><div class="av" style="width:62px;height:62px;background:#B5502F;color:#fff;font-size:21px">' + esc(nb.client.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase()) + '</div><div><div class="n">' + esc(nb.client) + '</div><div class="s">' + ic('whatsapp-logo', 15, '#1F6B45') + '+52 ' + esc(nb.phone) + '</div><div class="tags"><span class="g">Cliente nuevo</span><span>Agendó en línea</span></div></div></div>'
+      + '<div class="prof" style="margin-top:16px"><div class="av" style="width:62px;height:62px;background:#1B2A4A;color:#fff;font-size:21px">' + esc(nb.client.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase()) + '</div><div><div class="n">' + esc(nb.client) + '</div><div class="s">' + ic('whatsapp-logo', 15, '#1B2A4A') + '+52 ' + esc(nb.phone) + '</div><div class="tags"><span class="g">Cliente nuevo</span><span>Agendó en línea</span></div></div></div>'
       + '<div class="sec"><h3>Notas del barbero</h3></div><div class="notes"><div class="h"><span>Cómo le gusta</span>' + ic('note-pencil', 16) + '</div>' + (nb.notes ? '<ul><li>' + esc(nb.notes) + '</li></ul>' : '<div style="font-size:13.5px;color:var(--muted);margin-top:8px">Todavía no hay notas. Se agregan después de su primera visita.</div>') + '</div>'
       + '<div class="sec"><h3>Historial de visitas</h3></div><div class="hist"><div class="h next"><div class="d"><b>' + dt(nb.date).getDate() + ' ' + MONS[dt(nb.date).getMonth()] + '</b>' + dt(nb.date).getFullYear() + '</div><div class="s">' + s0.name + ' <span class="pill-new">Próxima</span><small>' + barber(nb.barber).name + ' · ' + t12p(nb.time) + '</small></div><div class="p">' + money(nb.price) + '</div></div></div>'
       + '</div></div>';
@@ -536,11 +536,11 @@ SCREENS.ficha = function () {
   }).join('');
   var last = histLabel(c.hist[0][0]);
   return '<div class="scroll pb-nav">' + head + '<div class="pad">'
-    + '<div class="prof" style="margin-top:16px"><div class="av" style="width:62px;height:62px;background:#2E3B33;color:#F1E6D3;font-size:21px">' + c.ini + '</div><div><div class="n">' + c.name + '</div><div class="s">' + ic('whatsapp-logo', 15, '#1F6B45') + '+52 ' + c.phone + '</div><div class="tags"><span class="g">Cliente frecuente</span><span>Desde ' + c.since + '</span></div></div></div>'
+    + '<div class="prof" style="margin-top:16px"><div class="av" style="width:62px;height:62px;background:#1B2A4A;color:#FFFFFF;font-size:21px">' + c.ini + '</div><div><div class="n">' + c.name + '</div><div class="s">' + ic('whatsapp-logo', 15, '#1B2A4A') + '+52 ' + c.phone + '</div><div class="tags"><span class="g">Cliente frecuente</span><span>Desde ' + c.since + '</span></div></div></div>'
     + '<div class="kpis"><div class="k"><div class="a">Última visita</div><div class="v">' + last[0] + '</div></div><div class="k"><div class="a">Visitas</div><div class="v">' + (c.visits + upcoming.length) + '</div></div><div class="k"><div class="a">Cada</div><div class="v">' + c.freq + ' <small>semanas</small></div></div></div>'
     + '<div class="sec"><h3>Notas del barbero</h3></div>'
     + '<div class="notes"><div class="h"><span>Cómo le gusta</span>' + ic('note-pencil', 16) + '</div><ul>' + c.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul></div>'
-    + (c.due ? '<div class="duebox"><div class="t">' + ic('clock-counter-clockwise', 20, '#E7C79A') + 'Ya le toca corte</div><div class="d">Pasaron ' + c.freq + ' semanas desde su última visita. Mándale un recordatorio de regreso desde tu <i>WhatsApp</i>.</div><div class="bs"><button class="b1" data-return="' + c.id + '">' + ic('whatsapp-logo', 17) + 'Ya le toca</button><button class="b2" data-bookfor="' + c.id + '">' + ic('calendar-plus', 17) + 'Agendar cita</button></div></div>' : '')
+    + (c.due ? '<div class="duebox"><div class="t">' + ic('clock-counter-clockwise', 20, '#C9D3E6') + 'Ya le toca corte</div><div class="d">Pasaron ' + c.freq + ' semanas desde su última visita. Mándale un recordatorio de regreso desde tu <i>WhatsApp</i>.</div><div class="bs"><button class="b1" data-return="' + c.id + '">' + ic('whatsapp-logo', 17) + 'Ya le toca</button><button class="b2" data-bookfor="' + c.id + '">' + ic('calendar-plus', 17) + 'Agendar cita</button></div></div>' : '')
     + '<div class="sec" style="margin-bottom:2px"><h3>Historial de visitas</h3><span class="m2">' + c.visits + ' en total</span></div>'
     + '<div class="hist">' + hist + '</div></div></div>';
 };
