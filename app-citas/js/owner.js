@@ -6,6 +6,7 @@ import { catOptions, colorPickerHtml, durOptions, hoursEditor, hoursError, readH
 import { createData } from './data/index.js';
 import { applyTheme, bindSheet, closeSheet, copyText, fileToLogo, openSheet, toast } from './dom.js';
 import { getGiro, hasModule } from './giros/index.js';
+import { mascotHtml } from './brand.js';
 import { ic } from './icons.js';
 import { msgConfirm, msgDue, msgReminder, waHref } from './messages.js';
 import { getPlan, isReadOnly, planNameHtml } from './plans.js';
@@ -191,7 +192,9 @@ function screenAgenda() {
       + '<div class="st"><div class="k">' + ic('calendar-check', 14) + ' Citas</div><div class="v">' + live.length + '</div><div class="s">activas</div></div>'
       + '<div class="st"><div class="k">' + ic('users', 14) + ' ' + esc(v().staffMany) + '</div><div class="v">' + people.length + '</div><div class="s">activos</div></div></div>'
       + view + filters
-      + (rows.length ? '<div class="tl" style="margin-top:12px">' + rows.map((r) => r.html).join('') + '</div>' : '<div class="empty">Sin citas este día.</div>');
+      + (rows.length ? '<div class="tl" style="margin-top:12px">' + rows.map((r) => r.html).join('') + '</div>'
+        : '<div class="empty with-mascot" data-testid="empty-day">' + mascotHtml(68, 'mascot-empty')
+          + '<p>' + (date === todayISO() ? 'Todavía no hay citas hoy' : 'Sin citas este día.') + '</p></div>');
   }
   return shell('<div class="pad">' + body + '</div>', { tab: 'agenda' });
 }
@@ -917,7 +920,7 @@ async function addStaff() {
     showErr('Tu plan ' + plan.name + ' cubre ' + plan.maxStaff + ' ' + (plan.maxStaff === 1 ? 'persona' : 'personas') + '. Pídele a quien te instaló la agenda que lo cambie si necesitas más. No se borra nada.');
     return;
   }
-  const colors = [giro.palette.ink, giro.palette.ink2, giro.palette.acc, '#3E5C4A', '#6B5A3E'];
+  const colors = [giro.palette.acc, '#E07A5F', '#1B4332', '#D4AF6A', '#2F6F62'];
   state.staff.push({ id: uid('stf'), name, role: giro.defaultStaffRole, color: colors[state.staff.length % colors.length], active: true });
   state = await data.save(state);
   toast(name + ' ya está en el equipo');
@@ -990,7 +993,7 @@ async function main() {
   await data.setActive(state.business.id);
   giro = getGiro(state.business.giroId);
   applyTheme(giro, state.business.brandColor);
-  document.title = state.business.name + ' · Agenda';
+  document.title = state.business.name + ' · Temporu';
   ui = freshUi();
   render();
 }

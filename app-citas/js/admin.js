@@ -6,6 +6,7 @@ import { hoursEditor, hoursError, personRow, readHours, toggleDay, durOptions, c
 import { destroyMap, mountPlaceEditor, placeEditorHtml } from './place.js';
 import { createData } from './data/index.js';
 import { applyTheme, bindSheet, closeSheet, copyText, fileToLogo, openSheet, toast } from './dom.js';
+import { mascotHtml } from './brand.js';
 import { GIROS, getGiro } from './giros/index.js';
 import { ic } from './icons.js';
 import { msgShareClient, msgShareOwner, waHref } from './messages.js';
@@ -107,8 +108,9 @@ function renderGiro() {
       + '<span class="si">' + ic(g.icon, 22) + '</span><span class="t"><b>' + esc(g.label) + '</b><small>' + esc(g.description) + '</small></span>'
       + '<span class="radio">' + (on ? ic('check', 13, '#fff') : '') + '</span></button>';
   }).join('');
-  return flowTop() + '<div class="scroll pad-action"><div class="pad"><div class="eyebrow">Paso 1 de ' + STEPS + '</div>'
-    + '<h1 class="h1" style="margin-top:8px">¿Qué tipo de negocio es?</h1>'
+  return flowTop() + '<div class="scroll pad-action"><div class="pad"><div class="hello">' + mascotHtml(52, 'mascot-welcome')
+    + '<div class="copy"><div class="eyebrow">Paso 1 de ' + STEPS + '</div>'
+    + '<h1 class="h1" style="margin-top:8px">¿Qué tipo de negocio es?</h1></div></div>'
     + '<p class="sub">Esto define cómo se habla, los servicios de inicio y los colores. Luego se puede ajustar.</p>'
     + '<div class="giro-list">' + cards + '</div></div></div>'
     + '<div class="actionbar"><button type="button" class="btn primary" data-next data-testid="wizard-next" data-check-visible="1">Continuar ' + ic('arrow-right', 18) + '</button></div>';
@@ -266,7 +268,7 @@ function render() {
     applyTheme(GIROS[0], null);
     app.innerHTML = renderHome();
   }
-  document.title = 'Alta de negocio';
+  document.title = 'Temporu · Alta';
 }
 
 async function refresh() {
@@ -321,7 +323,7 @@ async function goNext() {
 
 async function finish() {
   const g = giro();
-  const colors = [g.palette.ink, g.palette.ink2, g.palette.acc, '#3E5C4A', '#6B5A3E'];
+  const colors = [g.palette.acc, '#E07A5F', '#1B4332', '#D4AF6A', '#2F6F62'];
   const state = {
     v: 1,
     business: {

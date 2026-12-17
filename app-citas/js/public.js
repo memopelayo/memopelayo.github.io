@@ -3,6 +3,7 @@ import { activeServices, activeStaff, assignStaff, canChange, daySchedule, durat
 import { createData } from './data/index.js';
 import { applyTheme, bindSheet, closeSheet, openSheet, toast } from './dom.js';
 import { getGiro, hasModule } from './giros/index.js';
+import { mascotHtml, sealHtml } from './brand.js';
 import { ic } from './icons.js';
 import { isReadOnly } from './plans.js';
 import { destroyMap, mountPlaceView, placeViewHtml } from './place.js';
@@ -28,6 +29,8 @@ function citaUrl(code) {
 function render(html) {
   destroyMap();
   document.getElementById('app').innerHTML = html;
+  const scroll = document.querySelector('#app .scroll');
+  if (scroll) scroll.insertAdjacentHTML('beforeend', sealHtml());
   mountPlaceView();
 }
 
@@ -139,8 +142,9 @@ function renderDatos() {
 function renderDone(appt) {
   const manage = citaUrl(appt.code);
   return '<div class="scroll"><div class="pad" style="padding-top:calc(28px + var(--sat))">'
-    + '<div style="display:flex;justify-content:center">' + mark() + '</div>'
-    + '<h1 class="h1" style="margin-top:16px;text-align:center">Listo, te esperamos</h1>'
+    + '<div class="confirm-hero">' + mascotHtml(68, 'mascot-done') + '</div>'
+    + '<div style="display:flex;justify-content:center;margin-top:12px">' + mark() + '</div>'
+    + '<h1 class="h1" style="margin-top:16px;text-align:center">Cita confirmada</h1>'
     + '<p class="sub" style="text-align:center">Quedó apartada, ' + esc(appt.clientName.split(' ')[0]) + '. Guarda tu código por si necesitas cambiarla.</p>'
     + ticket(appt)
     + placeViewHtml(state.business)
@@ -242,7 +246,7 @@ function renderCita() {
   } else {
     extra = '<div class="note">' + ic('warning-circle', 16) + '<span>Ya falta poco para tu cita, así que no se puede mover en línea. Escríbele al negocio por <i>WhatsApp</i>.</span></div>';
   }
-  return '<div class="scroll"><div class="pad" style="padding-top:calc(24px + var(--sat))"><div class="eyebrow">' + esc(v().yourAppointment) + '</div>'
+  return '<div class="scroll"><div class="pad" style="padding-top:calc(24px + var(--sat))"><div class="cita-hero">' + mascotHtml(68, 'mascot-cita') + '</div><div class="eyebrow" style="margin-top:12px">' + esc(v().yourAppointment) + '</div>'
     + '<h1 class="h1" style="margin-top:8px">' + (alive ? 'Hola, ' + esc(appt.clientName.split(' ')[0]) : 'Cita cancelada') + '</h1>'
     + ticket(appt) + placeViewHtml(state.business) + extra + '</div></div>';
 }
@@ -369,7 +373,7 @@ async function main() {
     state = found.state;
     giro = getGiro(state.business.giroId);
     applyTheme(giro, state.business.brandColor);
-    document.title = v().yourAppointment + ' · ' + state.business.name;
+    document.title = v().yourAppointment + ' · ' + state.business.name + ' · Temporu';
     render(renderCita());
     return;
   }
@@ -378,7 +382,7 @@ async function main() {
   if (!state) { missing('Revisa la liga que te compartieron. Cada negocio tiene la suya.'); return; }
   giro = getGiro(state.business.giroId);
   applyTheme(giro, state.business.brandColor);
-  document.title = state.business.name + ' · Agenda tu cita';
+  document.title = state.business.name + ' · Temporu';
   bootBook();
 }
 
