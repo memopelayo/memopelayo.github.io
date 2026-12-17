@@ -142,7 +142,7 @@ function renderDatos() {
 function renderDone(appt) {
   const manage = citaUrl(appt.code);
   return '<div class="scroll"><div class="pad" style="padding-top:calc(28px + var(--sat))">'
-    + '<div class="confirm-hero">' + mascotHtml(68, 'mascot-done') + '</div>'
+    + '<div class="confirm-hero">' + mascotHtml(76, 'mascot-done', giro.mascotConfirmed) + '</div>'
     + '<div style="display:flex;justify-content:center;margin-top:12px">' + mark() + '</div>'
     + '<h1 class="h1" style="margin-top:16px;text-align:center">Cita confirmada</h1>'
     + '<p class="sub" style="text-align:center">Quedó apartada, ' + esc(appt.clientName.split(' ')[0]) + '. Guarda tu código por si necesitas cambiarla.</p>'
@@ -246,7 +246,10 @@ function renderCita() {
   } else {
     extra = '<div class="note">' + ic('warning-circle', 16) + '<span>Ya falta poco para tu cita, así que no se puede mover en línea. Escríbele al negocio por <i>WhatsApp</i>.</span></div>';
   }
-  return '<div class="scroll"><div class="pad" style="padding-top:calc(24px + var(--sat))"><div class="cita-hero">' + mascotHtml(68, 'mascot-cita') + '</div><div class="eyebrow" style="margin-top:12px">' + esc(v().yourAppointment) + '</div>'
+  const pose = changing
+    ? mascotHtml(64, 'mascot-cita', 'poses/general-avisos.webp')
+    : mascotHtml(76, 'mascot-cita', giro.mascotConfirmed);
+  return '<div class="scroll"><div class="pad" style="padding-top:calc(24px + var(--sat))"><div class="cita-hero">' + pose + '</div><div class="eyebrow" style="margin-top:12px">' + esc(v().yourAppointment) + '</div>'
     + '<h1 class="h1" style="margin-top:8px">' + (alive ? 'Hola, ' + esc(appt.clientName.split(' ')[0]) : 'Cita cancelada') + '</h1>'
     + ticket(appt) + placeViewHtml(state.business) + extra + '</div></div>';
 }

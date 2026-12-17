@@ -193,7 +193,7 @@ function screenAgenda() {
       + '<div class="st"><div class="k">' + ic('users', 14) + ' ' + esc(v().staffMany) + '</div><div class="v">' + people.length + '</div><div class="s">activos</div></div></div>'
       + view + filters
       + (rows.length ? '<div class="tl" style="margin-top:12px">' + rows.map((r) => r.html).join('') + '</div>'
-        : '<div class="empty with-mascot" data-testid="empty-day">' + mascotHtml(68, 'mascot-empty')
+        : '<div class="empty with-mascot" data-testid="empty-day">' + mascotHtml(76, 'mascot-empty', 'poses/general-cafe-laptop.webp')
           + '<p>' + (date === todayISO() ? 'Todavía no hay citas hoy' : 'Sin citas este día.') + '</p></div>');
   }
   return shell('<div class="pad">' + body + '</div>', { tab: 'agenda' });
@@ -337,8 +337,10 @@ function screenResumen() {
     if (!b && !a) return 'Igual que la pasada';
     return (d > 0 ? '+' : '') + d + ' vs. la pasada';
   };
+  const vacia = now.citas ? '' : '<div class="empty with-mascot" data-testid="empty-week">' + mascotHtml(72, 'mascot-week', 'poses/general-libro.webp') + '<p>Todavía no hay citas esta semana.</p></div>';
   return shell('<div class="pad"><div class="eyebrow">Semana</div><h1 class="h1" style="font-size:28px;margin-top:6px">' + esc(v().summaryTitle) + '</h1>'
     + '<p class="sub">Del ' + start.slice(8) + ' al ' + addDays(start, 6).slice(8) + '. Números de este aparato, no de ejemplo inventado.</p>'
+    + vacia
     + '<div class="kgrid"><div class="kc dark"><div class="kl">Ingreso estimado</div><div class="v">' + money(now.ingreso) + '</div><div class="kl">' + delta(now.ingreso, before.ingreso) + '</div></div>'
     + '<div class="kc"><div class="kl">Citas</div><div class="v">' + now.citas + '</div><div class="kl">' + delta(now.citas, before.citas) + '</div></div>'
     + '<div class="kc"><div class="kl">Sin cita</div><div class="v">' + now.walk + '</div></div>'
@@ -388,7 +390,8 @@ function screenAvisos() {
         + '<a class="snd' + (sent ? ' done' : '') + '" data-rem="' + a.id + '" href="' + esc(href) + '" target="_blank" rel="noopener">' + ic(sent ? 'checks' : 'whatsapp-logo', 16) + '<span>' + (sent ? 'Enviado' : 'Recordatorio') + '</span></a></div>';
     }).join('') || '<div class="empty">Mañana no hay citas.</div>');
   }
-  return shell('<div class="pad"><div class="eyebrow">' + esc(v().remindersTitle) + '</div><h1 class="h1" style="font-size:28px;margin-top:6px">' + (ui.seg === 'toca' ? esc(v().dueTitle) : 'Citas de mañana') + '</h1>'
+  return shell('<div class="pad"><div class="hello">' + mascotHtml(60, 'mascot-avisos', 'poses/general-avisos.webp')
+    + '<div class="copy"><div class="eyebrow">' + esc(v().remindersTitle) + '</div><h1 class="h1" style="font-size:28px;margin-top:6px">' + (ui.seg === 'toca' ? esc(v().dueTitle) : 'Citas de mañana') + '</h1></div></div>'
     + seg + body + '</div>', { tab: 'avisos' });
 }
 
@@ -401,7 +404,9 @@ function screenClientes() {
   const rows = list.map((c) => '<button type="button" class="cl" data-client="' + c.id + '"><span class="av" style="width:42px;height:42px">' + esc(initials(c.name)) + '</span><span class="i"><span class="n">' + esc(c.name) + (dueIds[c.id] ? '<span class="pill">' + esc(v().dueOne) + '</span>' : '') + (c.example ? '<span class="pill">Ejemplo</span>' : '') + '</span><span class="s">' + (c.whatsapp ? esc(phonePretty(c.whatsapp)) : 'Sin WhatsApp') + '</span></span>' + ic('caret-right', 16, 'var(--muted2)') + '</button>').join('');
   return shell('<div class="pad"><div class="eyebrow">' + esc(v().clientMany) + '</div><h1 class="h1" style="font-size:28px;margin-top:6px">' + list.length + '</h1>'
     + '<label class="search">' + ic('magnifying-glass', 18) + '<input id="cq" data-testid="client-search" placeholder="Buscar" value="' + esc(ui.query) + '"></label>'
-    + '<div>' + (rows || '<div class="empty">Todavía no hay ' + esc(v().clientMany.toLowerCase()) + '.</div>') + '</div></div>', { tab: 'clientes' });
+    + '<div>' + (rows || (!q && !(state.clients || []).length
+      ? '<div class="empty with-mascot" data-testid="empty-clients">' + mascotHtml(72, 'mascot-clients', 'poses/general-libro.webp') + '<p>Todavía no hay ' + esc(v().clientMany.toLowerCase()) + '.</p></div>'
+      : '<div class="empty">Nadie coincide con esa búsqueda.</div>')) + '</div></div>', { tab: 'clientes' });
 }
 
 function screenFicha() {
@@ -523,7 +528,8 @@ function screenAjustes() {
   const pro = plan.branches === 'proximamente'
     ? '<p class="note">' + ic('storefront', 16) + '<span>Sucursales: <i>próximamente</i>. Por ahora todo vive en un solo local.</span></p>'
     : '';
-  return shell('<div class="pad"><div class="eyebrow">Ajustes</div><h1 class="h1" style="font-size:28px;margin-top:6px">' + esc(b.name) + '</h1>'
+  return shell('<div class="pad"><div class="hello">' + mascotHtml(46, 'mascot-settings', 'poses/general-maletin.webp')
+    + '<div class="copy"><div class="eyebrow">Ajustes</div><h1 class="h1" style="font-size:28px;margin-top:6px">' + esc(b.name) + '</h1></div></div>'
     + '<div class="setl" style="margin-bottom:8px">'
     + '<button type="button" class="setr" data-go="servicios"><span class="si">' + ic('tag', 18) + '</span><span class="t"><b>Servicios y precios</b><small>' + activeServices(state).length + ' activos</small></span>' + ic('caret-right', 16, 'var(--muted2)') + '</button>'
     + '<button type="button" class="setr" data-go="equipo"><span class="si">' + ic('users', 18) + '</span><span class="t"><b>' + esc(v().teamTitle) + '</b><small>' + activeStaff(state).length + ' ' + esc(v().staffMany.toLowerCase()) + '</small></span>' + ic('caret-right', 16, 'var(--muted2)') + '</button>'
