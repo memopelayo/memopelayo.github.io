@@ -22,7 +22,7 @@ export function uid(prefix) {
 const CODE_ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export function makeCode() {
   let s = '';
-  for (let i = 0; i < 6; i++) s += CODE_ALPH[Math.floor(Math.random() * CODE_ALPH.length)];
+  for (let i = 0; i < 12; i++) s += CODE_ALPH[Math.floor(Math.random() * CODE_ALPH.length)];
   return s;
 }
 

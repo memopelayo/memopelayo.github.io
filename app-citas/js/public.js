@@ -1,5 +1,6 @@
 /** Página para el cliente: reservar, y cambiar o cancelar con su liga. */
 import { activeServices, activeStaff, assignStaff, canChange, daySchedule, durationFor, freeSlots, staffById } from './availability.js';
+import { showBlocked } from './auth.js';
 import { createData } from './data/index.js';
 import { applyTheme, bindSheet, closeSheet, openSheet, toast } from './dom.js';
 import { getGiro, hasModule } from './giros/index.js';
@@ -190,6 +191,10 @@ async function confirmBooking() {
   const phone = document.getElementById('c-phone').value;
   if (!name) { showErr('Escribe tu nombre para apartar la cita.'); return; }
   if (!phoneOk(phone)) { showErr('Revisa tu WhatsApp: son 10 dígitos.'); return; }
+  if (data.kind === 'supabase') {
+    await confirmBookingRemote(name, phone);
+    return;
+  }
   const dur = durationFor(state, book.serviceId, 45);
   const staffId = assignStaff(state, book.staffId, book.date, book.start, dur, null);
   if (!staffId) { toast('Ese horario acaba de ocuparse. Elige otro.'); book.step = 1; book.start = ''; paintBook(); return; }
@@ -226,6 +231,31 @@ async function confirmBooking() {
   state = await data.save(state);
   book.done = appt;
   paintBook();
+}
+
+async function confirmBookingRemote(name, phone) {
+  try {
+    const appt = await data.bookPublic({
+      slug: state.business.slug,
+      serviceId: book.serviceId,
+      staffId: book.staffId,
+      date: book.date,
+      start: book.start,
+      name,
+      whatsapp: digits(phone),
+    });
+    book.done = appt;
+    paintBook();
+  } catch (err) {
+    toast(esc(err.message || 'No se pudo apartar ese horario.'));
+    try {
+      const fresh = await data.loadPublic(state.business.slug);
+      if (fresh) state = fresh;
+    } catch (e) { /* se queda lo que ya teníamos */ }
+    book.step = 1;
+    book.start = '';
+    paintBook();
+  }
 }
 
 function renderCita() {
@@ -275,6 +305,20 @@ async function saveChange() {
   if (ro()) return;
   const appt = found.appt;
   if (!canChange(appt, state.business.cancelHours)) { toast('Ya no se puede cambiar en línea.'); return; }
+  if (data.kind === 'supabase') {
+    try {
+      const next = await data.reschedulePublic({ code: appt.code, date: book.date, start: book.start });
+      found.appt = next;
+      const at = (state.appointments || []).findIndex((a) => a.id === next.id);
+      if (at >= 0) state.appointments[at] = Object.assign({}, state.appointments[at], next);
+      changing = false;
+      toast('Listo, cambiamos tu horario');
+      render(renderCita());
+    } catch (err) {
+      toast(esc(err.message || 'No se pudo cambiar el horario.'));
+    }
+    return;
+  }
   const dur = appt.durationMin;
   const staffId = assignStaff(state, appt.staffId, book.date, book.start, dur, appt.id);
   if (!staffId) { toast('Ese horario ya no está libre.'); return; }
@@ -293,6 +337,19 @@ async function doCancel() {
   closeSheet();
   const appt = found.appt;
   if (ro() || !canChange(appt, state.business.cancelHours)) return;
+  if (data.kind === 'supabase') {
+    try {
+      const next = await data.cancelPublic(appt.code);
+      found.appt = next;
+      const at = (state.appointments || []).findIndex((a) => a.id === next.id);
+      if (at >= 0) state.appointments[at] = Object.assign({}, state.appointments[at], next);
+      toast('Cancelamos tu cita. El horario quedó libre.');
+      render(renderCita());
+    } catch (err) {
+      toast(esc(err.message || 'No se pudo cancelar la cita.'));
+    }
+    return;
+  }
   appt.status = 'cancelada';
   appt.updatedAt = new Date().toISOString();
   state = await data.save(state);
@@ -368,11 +425,23 @@ bindSheet((btn) => {
 });
 
 async function main() {
+  if (data.kind === 'blocked') { showBlocked(data.message); return; }
+  try {
+    await openPage();
+  } catch (err) {
+    missing(esc(err.message || 'No se pudo abrir la página.'));
+  }
+}
+
+async function openPage() {
   if (page === 'cita') {
     const code = (qs('codigo') || '').trim().toUpperCase();
     if (!code) { missing('Falta el código de la cita.'); return; }
-    found = await data.findByCode(code);
-    if (!found) { missing('No hay una cita con el código ' + esc(code) + ' en este aparato.'); return; }
+    found = data.kind === 'supabase' ? await data.findPublic(code) : await data.findByCode(code);
+    if (!found) {
+      missing('No hay una cita con el código ' + esc(code) + (data.kind === 'supabase' ? '.' : ' en este aparato.'));
+      return;
+    }
     state = found.state;
     giro = getGiro(state.business.giroId);
     applyTheme(giro, state.business.brandColor);
@@ -381,7 +450,7 @@ async function main() {
     return;
   }
   const slug = qs('n');
-  state = slug ? await data.load(slug) : null;
+  state = slug ? await (data.kind === 'supabase' ? data.loadPublic(slug) : data.load(slug)) : null;
   if (!state) { missing('Revisa la liga que te compartieron. Cada negocio tiene la suya.'); return; }
   giro = getGiro(state.business.giroId);
   applyTheme(giro, state.business.brandColor);
