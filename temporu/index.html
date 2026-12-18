@@ -549,6 +549,15 @@
     .hero-actions .btn { padding: 9px 13px; font-size: 14px; white-space: nowrap; }
     .hero-actions .text-link { font-size: 14px; white-space: nowrap; }
   }
+
+  .giro-soon { cursor: default; color: var(--muted); grid-template-columns: 42px 1fr auto; }
+  .giro-soon:hover { background: transparent; }
+  .giro-soon .name { font-size: 22px; }
+  .soon-tag { font-size: 12px; letter-spacing: .02em; color: var(--forest); white-space: nowrap; }
+  @media (max-width: 900px) {
+    .giro-soon .name { font-size: 16px; }
+    .soon-tag { font-size: 11px; }
+  }
 </style>
 </head>
 <body>
@@ -558,7 +567,7 @@
     <nav class="menu" aria-label="Principal">
       <a href="que-incluye.html">Qué incluye</a>
       <a href="#giros">Giros</a>
-      <a href="#precios">Precios</a>
+      <a href="precios.html">Precios</a>
       <a href="#demo">Demo</a>
     </nav>
     <div class="nav-end">
@@ -571,9 +580,9 @@
   <nav class="menu-drop" id="menu-movil" aria-label="Menú del celular" hidden>
     <a href="que-incluye.html"><span>Qué incluye</span><span aria-hidden="true">↗</span></a>
     <a href="#giros"><span>Giros</span><span aria-hidden="true">↓</span></a>
-    <a href="#precios"><span>Precios</span><span aria-hidden="true">↓</span></a>
+    <a href="precios.html"><span>Precios</span><span aria-hidden="true">↓</span></a>
     <a href="#demo"><span>Demo</span><span aria-hidden="true">↓</span></a>
-    <a href="#preguntas"><span>Preguntas frecuentes</span><span aria-hidden="true">↓</span></a>
+    <a href="preguntas.html"><span>Preguntas frecuentes</span><span aria-hidden="true">↓</span></a>
   </nav>
 </header>
 
@@ -606,6 +615,7 @@
         <button class="giro" role="tab" aria-selected="true" data-giro="barberias"><span class="giro-progress" aria-hidden="true"></span><span class="num">01</span><span class="name">Barberías</span><span class="dot"></span></button>
         <button class="giro" role="tab" aria-selected="false" data-giro="salones"><span class="giro-progress" aria-hidden="true"></span><span class="num">02</span><span class="name">Salones</span><span class="dot"></span></button>
         <button class="giro" role="tab" aria-selected="false" data-giro="unas"><span class="giro-progress" aria-hidden="true"></span><span class="num">03</span><span class="name">Uñas</span><span class="dot"></span></button>
+        <div class="giro giro-soon" aria-disabled="true"><span class="num">04</span><span class="name">Estudio de tatuajes</span><span class="soon-tag">Próximamente</span></div>
         <div class="stat"><strong id="stat30"><span data-count="30">30</span> seg</strong> tiempo promedio de reserva</div>
       </div>
     </div>
@@ -659,53 +669,6 @@
     </div>
   </section>
 
-  <section class="block" id="precios">
-    <div class="wrap reveal">
-      <div class="price-head">
-        <div>
-          <p class="kicker">Precios</p>
-          <h2>Un plan para cada tamaño de negocio.</h2>
-          <p class="lead">Todos los planes incluyen la página para que tus clientes agenden.</p>
-        </div>
-        <div class="pay">Un solo pago, sin suscripciones</div>
-      </div>
-      <div class="plans">
-        <article class="plan">
-          <h3>Solo</h3>
-          <p class="who">Para quien trabaja solo.</p>
-          <ul>
-            <li>1 persona en la agenda</li>
-            <li>Página para que agenden tus clientes</li>
-          </ul>
-          <div class="price">$3,500</div>
-          <button class="btn" type="button"><span class="btn-label"><span data-text="Quiero este plan">Quiero este plan</span></span></button>
-        </article>
-        <article class="plan">
-          <h3>Equipo</h3>
-          <p class="who">Para un equipo chico.</p>
-          <ul>
-            <li>Hasta 4 personas en la agenda</li>
-            <li>Página para que agenden tus clientes</li>
-          </ul>
-          <div class="price">$4,500</div>
-          <button class="btn" type="button"><span class="btn-label"><span data-text="Quiero este plan">Quiero este plan</span></span></button>
-        </article>
-        <article class="plan">
-          <h3><em>Pro</em></h3>
-          <p class="who">Para cuando el negocio crezca.</p>
-          <ul>
-            <li>Personas sin límite</li>
-            <li>Varias sucursales, <em>próximamente</em></li>
-            <li>Recordatorios automáticos, <em>próximamente</em></li>
-          </ul>
-          <div class="price">$5,500</div>
-          <button class="btn" type="button"><span class="btn-label"><span data-text="Quiero este plan">Quiero este plan</span></span></button>
-        </article>
-      </div>
-      <p class="fine">Precios en pesos mexicanos. Un solo pago, sin suscripciones.</p>
-    </div>
-  </section>
-
   <div class="wrap close-wrap">
     <section class="close reveal" id="cierre">
       <div>
@@ -729,45 +692,6 @@
       </div>
     </section>
   </div>
-  <section class="block" id="preguntas">
-    <div class="wrap reveal">
-      <div class="faq-head">
-        <h2>Preguntas frecuentes</h2>
-        <img class="faq-mascot" src="assets/mascotas/general-04-leyendo.png" alt="Mascota de Temporu leyendo">
-      </div>
-      <div class="faq">
-        <details>
-          <summary>¿Mis clientes necesitan crear una cuenta?</summary>
-          <p>No. Agendan con su nombre y su <em>WhatsApp</em>, y reciben un código para cambiar o cancelar su cita.</p>
-        </details>
-        <details>
-          <summary>¿Mis clientes pagan algo al agendar?</summary>
-          <p>No. Temporu no cobra a tus clientes ni pide tarjeta.</p>
-        </details>
-        <details>
-          <summary>¿Los recordatorios se mandan solos?</summary>
-          <p>Todavía no. Hoy preparas el recordatorio con un toque y lo envías desde tu <em>WhatsApp</em>. Los recordatorios automáticos llegan <em>próximamente</em>.</p>
-        </details>
-        <details>
-          <summary>¿Puedo ver mi agenda en varios aparatos?</summary>
-          <p>Todavía no. Hoy la agenda se guarda en el aparato donde se usa. Poder verla en línea desde más de un aparato llega <em>próximamente</em>.</p>
-        </details>
-        <details>
-          <summary>¿Sirve si tengo más de una sucursal?</summary>
-          <p>Por ahora, cada agenda es para un solo local. Varias sucursales llegan <em>próximamente</em>.</p>
-        </details>
-        <details>
-          <summary>¿Puedo cambiar mi horario, servicios o precios?</summary>
-          <p>Sí. Desde los ajustes cambias tu horario, tus servicios, tu equipo, tu color y tu logo, y puedes bloquear horas o días.</p>
-        </details>
-        <details>
-          <summary>¿Qué pasa si un cliente quiere cambiar su cita a última hora?</summary>
-          <p>Puede cambiarla o cancelarla en línea hasta unas horas antes, de inicio 2. Si ya falta poco, la app le pide que le escriba al negocio por <em>WhatsApp</em>.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
 </main>
 
 <footer>
@@ -780,9 +704,9 @@
       <nav aria-label="Pie">
         <a href="que-incluye.html">Qué incluye</a>
         <a href="#giros">Giros</a>
-        <a href="#precios">Precios</a>
+        <a href="precios.html">Precios</a>
         <a href="#demo">Demo</a>
-        <a href="#preguntas">Preguntas frecuentes</a>
+        <a href="preguntas.html">Preguntas frecuentes</a>
         <span>Aviso de privacidad</span>
       </nav>
     </div>
