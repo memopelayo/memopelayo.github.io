@@ -7,6 +7,7 @@ import { getGiro, hasModule } from './giros/index.js';
 import { mascotHtml, sealHtml } from './brand.js';
 import { ic } from './icons.js';
 import { isReadOnly } from './plans.js';
+import { clientCitaUrl } from './paths.js';
 import { destroyMap, mountPlaceView, placeViewHtml } from './place.js';
 import {
   addDays, addMinutes, cap, digits, DOW_S, dow, durTxt, esc, longDate, money, phoneOk, qs, t12, todayISO, uid, uniqueCode,
@@ -24,7 +25,7 @@ function ro() { return isReadOnly(state.business, todayISO()); }
 function v() { return giro.vocab; }
 
 function citaUrl(code) {
-  return new URL('cita.html?codigo=' + encodeURIComponent(code), location.href).href;
+  return clientCitaUrl(code);
 }
 
 function render(html) {

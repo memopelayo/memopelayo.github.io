@@ -1,8 +1,8 @@
-/** Rutas de la marca Temporu. En /admin/ suben un nivel. */
+/** Rutas de la marca Temporu, resueltas desde este módulo.
+ *  Sirve en /app/, /alta/, /app-citas/admin/ y en las páginas públicas de la raíz. */
 
 export function brandSrc(file) {
-  const admin = /\/admin\//.test(location.pathname);
-  return (admin ? '../' : '') + 'assets/brand/' + file;
+  return new URL('../assets/brand/' + file, import.meta.url).href;
 }
 
 export function mascotHtml(size, testid, file, cls) {
