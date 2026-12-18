@@ -1,9 +1,12 @@
 /**
- * Alta de negocio. La usa quien instala la agenda (Memo), no el dueño.
- * Desde aquí se crean varios negocios en el mismo aparato y se cambia de uno a otro.
+ * Alta de negocio. La usa quien instala la agenda.
+ * Sin Supabase, los negocios viven en este aparato.
+ * Con Supabase, la cuenta que entra es la dueña de lo que crea aquí.
+ * No hay un panel de todos los negocios de la plataforma.
  */
 import { hoursEditor, hoursError, personRow, readHours, toggleDay, durOptions, catOptions, colorPickerHtml, syncColorPicker, normColor } from './bits.js';
 import { destroyMap, mountPlaceEditor, placeEditorHtml } from './place.js';
+import { promptAuth, showBlocked } from './auth.js';
 import { createData } from './data/index.js';
 import { applyTheme, bindSheet, closeSheet, copyText, fileToLogo, openSheet, toast } from './dom.js';
 import { mascotHtml } from './brand.js';
@@ -18,6 +21,7 @@ const STEPS = 5;
 let list = [];
 let mode = 'home';
 let alta = null;
+let accountEmail = '';
 
 function ownerUrl(slug) {
   return new URL('../index.html?n=' + encodeURIComponent(slug), location.href).href;
@@ -192,7 +196,11 @@ function renderPlan() {
     : '<div class="mark" id="logo-preview" style="width:64px;height:64px;font-size:20px">' + esc(initials(alta.name || 'N')) + '</div>';
   return flowTop() + '<div class="scroll pad-action"><div class="pad"><div class="eyebrow">Paso 5 de ' + STEPS + '</div>'
     + '<h1 class="h1" style="margin-top:8px">Plan y marca</h1>'
-    + '<p class="sub">Sin cobro. El plan solo decide cuántas personas caben. El color y el logo se quedan en este aparato.</p>'
+    + '<p class="sub">Sin cobro. El plan solo decide cuántas personas caben. '
+    + (data.kind === 'supabase'
+      ? 'El color se guarda en la cuenta. El logo, si lo subes, queda en el almacén del proyecto.'
+      : 'El color y el logo se quedan en este aparato.')
+    + '</p>'
     + '<div class="plan-list">' + cards + '</div>'
     + '<div class="sec"><h3>Color de acento</h3></div>'
     + '<div class="swatches">' + swatches
@@ -247,15 +255,21 @@ function renderHome() {
       + '<a class="btn outline sm" href="' + esc(book) + '">' + ic('link', 18) + 'Página de clientes</a>'
       + '<button type="button" class="btn outline sm" data-consulta="' + esc(b.id) + '" data-testid="modo-consulta">'
       + (paused ? ic('check', 16) + 'Reactivar plan' : ic('eye', 16) + 'Poner en modo consulta') + '</button>'
-      + '<button type="button" class="btn ghost sm" data-remove="' + esc(b.id) + '">' + ic('trash', 16) + 'Quitar de este aparato</button>'
+      + '<button type="button" class="btn ghost sm" data-remove="' + esc(b.id) + '">' + ic('trash', 16)
+      + (data.kind === 'supabase' ? 'Quitar negocio' : 'Quitar de este aparato') + '</button>'
       + '</div></article>';
   }).join('');
   return '<div class="scroll"><div class="pad" style="padding-top:calc(28px + var(--sat))"><div class="hello">' + mascotHtml(48, 'mascot-negocios', 'poses/general-maletin.webp')
     + '<div class="copy"><div class="eyebrow">Para quien instala</div>'
     + '<h1 class="h1" style="margin-top:8px">Alta de negocio</h1></div></div>'
-    + '<p class="sub">Aquí das de alta los negocios de este aparato. El dueño no ve esta pantalla: abre directo su agenda, con todo ya configurado.</p>'
-    + (cards || '<div class="empty">Todavía no hay negocios en este aparato.</div>')
-    + '<div class="btn-row"><button type="button" class="btn primary" data-new data-testid="new-business">' + ic('plus', 18) + 'Nueva alta</button></div>'
+    + '<p class="sub">' + (data.kind === 'supabase'
+      ? 'Das de alta el negocio con la cuenta que entró' + (accountEmail ? ' (' + esc(accountEmail) + ')' : '') + '. Esa cuenta es la del dueño. No hay un panel de todos los negocios.'
+      : 'Aquí das de alta los negocios de este aparato. El dueño no ve esta pantalla: abre directo su agenda, con todo ya configurado.')
+    + '</p>'
+    + (cards || '<div class="empty">' + (data.kind === 'supabase' ? 'Todavía no hay negocios en esta cuenta.' : 'Todavía no hay negocios en este aparato.') + '</div>')
+    + '<div class="btn-row"><button type="button" class="btn primary" data-new data-testid="new-business">' + ic('plus', 18) + 'Nueva alta</button>'
+    + (data.kind === 'supabase' ? '<button type="button" class="btn ghost" data-sign-out data-testid="sign-out">Cerrar sesión</button>' : '')
+    + '</div>'
     + '</div></div>';
 }
 
@@ -288,7 +302,10 @@ async function goNext() {
     if (!alta.name) { showErr('Escribe el nombre del negocio.'); return; }
     const slug = slugify(alta.slug || alta.name);
     if (!slug) { showErr('La liga solo puede llevar letras, números y guiones.'); return; }
-    if (await data.slugTaken(slug)) { showErr('Esa liga ya la usa otro negocio en este aparato.'); return; }
+    if (await data.slugTaken(slug)) {
+    showErr(data.kind === 'supabase' ? 'Esa liga ya la usa otro negocio.' : 'Esa liga ya la usa otro negocio en este aparato.');
+    return;
+  }
     const hErr = hoursError(alta.hours);
     if (hErr) { showErr(hErr); return; }
     alta.slug = slug;
@@ -369,11 +386,16 @@ async function finish() {
     blocks: [],
     exampleLoaded: false,
   };
-  alta.saved = await data.save(state);
+  try {
+    alta.saved = await data.save(state);
+  } catch (err) {
+    showErr(err.message || 'No se pudo crear el negocio.');
+    return;
+  }
   alta.step = 5;
   list = await data.list();
   render();
-  toast('Negocio creado en este aparato');
+  toast(data.kind === 'supabase' ? 'Negocio creado' : 'Negocio creado en este aparato');
 }
 
 function back() {
@@ -392,7 +414,12 @@ async function setConsulta(id) {
   const state = await data.load(id);
   if (!state) return;
   state.business.planStatus = state.business.planStatus === 'consulta' ? 'activo' : 'consulta';
-  await data.save(state);
+  try {
+    await data.save(state);
+  } catch (err) {
+    toast(esc(err.message || 'No se pudo guardar.'));
+    return;
+  }
   toast(state.business.planStatus === 'consulta' ? 'Quedó en modo consulta' : 'Plan reactivado');
   await refresh();
 }
@@ -401,13 +428,22 @@ async function setPlan(id, plan) {
   const state = await data.load(id);
   if (!state) return;
   state.business.plan = plan;
-  await data.save(state);
+  try {
+    await data.save(state);
+  } catch (err) {
+    toast(esc(err.message || 'No se pudo guardar.'));
+    return;
+  }
   await refresh();
 }
 
 function askRemove(id) {
   const b = list.find((x) => x.id === id);
-  openSheet('<h3>¿Quitar ' + esc(b ? b.name : 'este negocio') + '?</h3><p>Se borra de este aparato: citas, clientes y la configuración. No se puede deshacer.</p>'
+  openSheet('<h3>¿Quitar ' + esc(b ? b.name : 'este negocio') + '?</h3><p>'
+    + (data.kind === 'supabase'
+      ? 'Se borra de la cuenta: citas, clientes y la configuración. No se puede deshacer.'
+      : 'Se borra de este aparato: citas, clientes y la configuración. No se puede deshacer.')
+    + '</p>'
     + '<div class="btn-row"><button type="button" class="btn danger" data-remove-yes="' + esc(id) + '">Sí, quitarlo</button>'
     + '<button type="button" class="btn outline" data-sheet-no>Cancelar</button></div>');
 }
@@ -415,6 +451,10 @@ function askRemove(id) {
 document.getElementById('app').addEventListener('click', (e) => {
   const t = e.target.closest('button, a');
   if (!t || !document.getElementById('app').contains(t)) return;
+  if (t.hasAttribute('data-sign-out')) {
+    data.signOut().then(() => location.reload()).catch((err) => toast(esc(err.message || 'No se pudo salir.')));
+    return;
+  }
   if (t.dataset.giro && alta) {
     const id = t.dataset.giro;
     if (alta.giroId !== id) {
@@ -516,10 +556,35 @@ document.getElementById('app').addEventListener('change', async (e) => {
 bindSheet(async (btn) => {
   if (btn.dataset.removeYes) {
     closeSheet();
-    await data.remove(btn.dataset.removeYes);
-    toast('Negocio quitado de este aparato');
+    try {
+      await data.remove(btn.dataset.removeYes);
+    } catch (err) {
+      toast(esc(err.message || 'No se pudo quitar.'));
+      return;
+    }
+    toast(data.kind === 'supabase' ? 'Negocio quitado' : 'Negocio quitado de este aparato');
     await refresh();
   }
 });
 
-refresh();
+async function boot() {
+  if (data.kind === 'blocked') { showBlocked(data.message); return; }
+  if (data.kind === 'supabase') {
+    try {
+      const session = await data.session();
+      if (!session.user) {
+        const user = await promptAuth(data);
+        if (!user) return;
+        accountEmail = user.email || '';
+      } else {
+        accountEmail = session.user.email || '';
+      }
+    } catch (err) {
+      showBlocked(err.message || 'No se pudo entrar.');
+      return;
+    }
+  }
+  refresh();
+}
+
+boot();

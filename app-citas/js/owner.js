@@ -1,8 +1,9 @@
-/** Agenda del dueño. Abre directo, con el negocio que ya dio de alta quien instala. */
+/** Agenda del dueño. Sin Supabase abre directo. Con Supabase pide la cuenta del dueño. */
 import {
   activeServices, activeStaff, assignStaff, daySchedule, durationFor, nextWalkin, serviceById, staffById, staffFree,
 } from './availability.js';
 import { catOptions, colorPickerHtml, durOptions, hoursEditor, hoursError, readHours, syncColorPicker, toggleDay } from './bits.js';
+import { promptAuth, showBlocked } from './auth.js';
 import { createData } from './data/index.js';
 import { applyTheme, bindSheet, closeSheet, copyText, fileToLogo, openSheet, toast } from './dom.js';
 import { getGiro, hasModule } from './giros/index.js';
@@ -21,6 +22,7 @@ const data = createData();
 let state = null;
 let giro = null;
 let ui = null;
+let accountEmail = '';
 
 function v() { return giro.vocab; }
 function ro() { return isReadOnly(state.business, todayISO()); }
@@ -29,6 +31,16 @@ function writeOk() {
   if (!ro()) return true;
   toast('Estás en modo consulta. Puedes ver todo, pero no hacer cambios.');
   return false;
+}
+
+async function persist() {
+  try {
+    state = await data.save(state);
+    return true;
+  } catch (err) {
+    toast(esc(err.message || 'No se pudo guardar.'));
+    return false;
+  }
 }
 
 function freshUi() {
@@ -339,7 +351,9 @@ function screenResumen() {
   };
   const vacia = now.citas ? '' : '<div class="empty with-mascot" data-testid="empty-week">' + mascotHtml(72, 'mascot-week', 'poses/general-libro.webp') + '<p>Todavía no hay citas esta semana.</p></div>';
   return shell('<div class="pad"><div class="eyebrow">Semana</div><h1 class="h1" style="font-size:28px;margin-top:6px">' + esc(v().summaryTitle) + '</h1>'
-    + '<p class="sub">Del ' + start.slice(8) + ' al ' + addDays(start, 6).slice(8) + '. Números de este aparato, no de ejemplo inventado.</p>'
+    + '<p class="sub">Del ' + start.slice(8) + ' al ' + addDays(start, 6).slice(8) + '. '
+    + (data.kind === 'supabase' ? 'Números de esta cuenta, no de ejemplo inventado.' : 'Números de este aparato, no de ejemplo inventado.')
+    + '</p>'
     + vacia
     + '<div class="kgrid"><div class="kc dark"><div class="kl">Ingreso estimado</div><div class="v">' + money(now.ingreso) + '</div><div class="kl">' + delta(now.ingreso, before.ingreso) + '</div></div>'
     + '<div class="kc"><div class="kl">Citas</div><div class="v">' + now.citas + '</div><div class="kl">' + delta(now.citas, before.citas) + '</div></div>'
@@ -551,7 +565,12 @@ function screenAjustes() {
     + '<p class="err" id="err" hidden></p>'
     + '<div class="btn-row"><button type="button" class="btn primary" data-save-settings data-testid="save-settings"' + (ro() ? ' disabled' : '') + '>Guardar ajustes</button>'
     + '<button type="button" class="btn outline" data-seed data-testid="seed"' + (ro() ? ' disabled' : '') + '>' + ic('sparkle', 18) + 'Cargar datos de ejemplo</button>'
-    + '<button type="button" class="btn danger" data-wipe data-testid="wipe"' + (ro() ? ' disabled' : '') + '>' + ic('trash', 18) + 'Borrar todo</button></div>'
+    + '<button type="button" class="btn danger" data-wipe data-testid="wipe"' + (ro() ? ' disabled' : '') + '>' + ic('trash', 18) + 'Borrar todo</button>'
+    + (data.kind === 'supabase'
+      ? '<button type="button" class="btn ghost" data-sign-out data-testid="sign-out">Cerrar sesión</button>'
+      : '')
+    + '</div>'
+    + (accountEmail ? '<p class="helper">Entraste como ' + esc(accountEmail) + '. Los clientes siguen agendando sin cuenta.</p>' : '')
     + '<p class="helper">Los datos de ejemplo son ficticios. Borrar todo quita citas, clientes y bloqueos. El negocio, los servicios y el equipo se quedan.</p>'
     + '</div>', { tab: 'ajustes' });
 }
@@ -645,6 +664,7 @@ async function saveAppt() {
     notes: (d.notes || '').trim(),
     updatedAt: new Date().toISOString(),
   };
+  let createdCode = '';
   if (d.id) {
     const a = state.appointments.find((x) => x.id === d.id);
     Object.assign(a, patch);
@@ -658,9 +678,15 @@ async function saveAppt() {
       createdAt: new Date().toISOString(),
     }, patch);
     state.appointments.push(created);
+    createdCode = created.code;
     ui.draft = created.id;
   }
-  state = await data.save(state);
+  if (!await persist()) return;
+  if (createdCode) {
+    const made = state.appointments.find((a) => a.code === createdCode)
+      || state.appointments.find((a) => a.date === patch.date && a.start === patch.start && a.clientName === patch.clientName);
+    if (made) ui.draft = made.id;
+  }
   ui.date = patch.date;
   ui.screen = 'detail';
   toast('Listo. Termina a las ' + t12(end) + '.');
@@ -704,7 +730,7 @@ async function saveWalk() {
     notes: 'Sin cita',
     createdAt: new Date().toISOString(),
   });
-  state = await data.save(state);
+  if (!await persist()) return;
   ui.date = spot.date;
   ui.mode = 'day';
   ui.screen = 'agenda';
@@ -718,7 +744,10 @@ async function saveSettings() {
   const slug = slugify(document.getElementById('set-slug').value);
   if (!name) { showErr('El nombre no puede quedar vacío.'); return; }
   if (!slug) { showErr('La liga necesita letras o números.'); return; }
-  if (await data.slugTaken(slug, state.business.id)) { showErr('Esa liga ya la usa otro negocio en este aparato.'); return; }
+  if (await data.slugTaken(slug, state.business.id)) {
+    showErr(data.kind === 'supabase' ? 'Esa liga ya la usa otro negocio.' : 'Esa liga ya la usa otro negocio en este aparato.');
+    return;
+  }
   const wa = document.getElementById('set-wa').value;
   if (wa && !phoneOk(wa)) { showErr('El WhatsApp del negocio lleva 10 dígitos.'); return; }
   const hours = readHours(state.business.hours);
@@ -735,7 +764,7 @@ async function saveSettings() {
   state.business.hours = hours;
   const color = document.getElementById('set-color');
   if (color) state.business.brandColor = color.value;
-  state = await data.save(state);
+  if (!await persist()) return;
   applyTheme(giro, state.business.brandColor);
   const url = new URL('index.html?n=' + encodeURIComponent(slug), location.href);
   history.replaceState(null, '', url.pathname + url.search);
@@ -746,6 +775,11 @@ async function saveSettings() {
 document.getElementById('app').addEventListener('click', (e) => {
   const t = e.target.closest('button, a');
   if (!t || !document.getElementById('app').contains(t)) return;
+  if (!ui) return;
+  if (t.hasAttribute('data-sign-out')) {
+    data.signOut().then(() => location.reload()).catch((err) => toast(esc(err.message || 'No se pudo salir.')));
+    return;
+  }
   if (t.dataset.nav) { ui.screen = t.dataset.nav; render(); return; }
   if (t.dataset.go) { ui.back = ui.screen; ui.screen = t.dataset.go; render(); return; }
   if (t.hasAttribute('data-back')) {
@@ -796,12 +830,12 @@ document.getElementById('app').addEventListener('click', (e) => {
     if (!writeOk()) return;
     const c = state.clients.find((x) => x.id === ui.clientId);
     if (c) c.notes = document.getElementById('c-notes').value;
-    data.save(state).then(() => toast('Notas guardadas'));
+    persist().then((ok) => { if (ok) toast('Notas guardadas'); });
     return;
   }
   if (t.dataset.rem) {
     const a = state.appointments.find((x) => x.id === t.dataset.rem);
-    if (a && !ro()) { a.reminderSentAt = new Date().toISOString(); data.save(state); }
+    if (a && !ro()) { a.reminderSentAt = new Date().toISOString(); persist(); }
     return;
   }
   if (t.dataset.svc) { ui.svc = t.dataset.svc; ui.back = 'servicios'; ui.screen = 'servicio'; render(); return; }
@@ -817,7 +851,7 @@ document.getElementById('app').addEventListener('click', (e) => {
   if (t.dataset.delBlock) {
     if (!writeOk()) return;
     state.blocks = state.blocks.filter((b) => b.id !== t.dataset.delBlock);
-    data.save(state).then(() => { toast('Bloqueo quitado'); render(); });
+    persist().then((ok) => { if (ok) { toast('Bloqueo quitado'); render(); } });
     return;
   }
   if (t.hasAttribute('data-save-settings')) { saveSettings(); return; }
@@ -845,8 +879,8 @@ document.getElementById('app').addEventListener('change', async (e) => {
   if (e.target.id === 'set-logo' && e.target.files && e.target.files[0]) {
     if (!writeOk()) return;
     state.business.logoDataUrl = await fileToLogo(e.target.files[0]);
-    state = await data.save(state);
-    toast('Logo guardado en este aparato');
+    if (!await persist()) return;
+    toast(data.kind === 'supabase' ? 'Logo guardado' : 'Logo guardado en este aparato');
     render();
   }
   if (e.target.id === 'set-color') {
@@ -882,7 +916,7 @@ async function saveBlock() {
   if (k.kind !== 'comida') b.date = k.date;
   if (k.kind !== 'dia') { b.from = k.from; b.to = k.to; }
   state.blocks.push(b);
-  state = await data.save(state);
+  if (!await persist()) return;
   toast('Listo. Ese horario ya no se puede agendar.');
   render();
 }
@@ -900,7 +934,7 @@ async function saveSvc() {
     const s = state.services.find((x) => x.id === ui.svc);
     if (s) Object.assign(s, patch);
   }
-  state = await data.save(state);
+  if (!await persist()) return;
   ui.screen = 'servicios';
   toast('Servicio guardado');
   render();
@@ -911,7 +945,7 @@ async function delSvc() {
   if (activeServices(state).length <= 1) { toast('Deja al menos un servicio activo.'); return; }
   const s = state.services.find((x) => x.id === ui.svc);
   if (s) s.active = false;
-  state = await data.save(state);
+  if (!await persist()) return;
   ui.screen = 'servicios';
   toast('El servicio ya no se muestra al agendar');
   render();
@@ -928,7 +962,7 @@ async function addStaff() {
   }
   const colors = [giro.palette.acc, '#E07A5F', '#1B4332', '#D4AF6A', '#2F6F62'];
   state.staff.push({ id: uid('stf'), name, role: giro.defaultStaffRole, color: colors[state.staff.length % colors.length], active: true });
-  state = await data.save(state);
+  if (!await persist()) return;
   toast(name + ' ya está en el equipo');
   render();
 }
@@ -946,7 +980,7 @@ async function setStaff(id, active) {
     }
   }
   p.active = active;
-  state = await data.save(state);
+  if (!await persist()) return;
   render();
 }
 
@@ -958,7 +992,7 @@ bindSheet(async (btn) => {
     if (!a) return;
     a.status = 'cancelada';
     a.updatedAt = new Date().toISOString();
-    state = await data.save(state);
+    if (!await persist()) return;
     toast('Cita cancelada. El horario quedó libre.');
     ui.screen = 'detail';
     ui.draft = a.id;
@@ -969,7 +1003,7 @@ bindSheet(async (btn) => {
     closeSheet();
     const res = loadExample(state, giro);
     if (!res.ok) { toast(res.reason); return; }
-    state = await data.save(state);
+    if (!await persist()) return;
     toast('Cargamos datos de ejemplo');
     ui.screen = 'agenda';
     render();
@@ -978,7 +1012,7 @@ bindSheet(async (btn) => {
   if (btn.hasAttribute('data-wipe-yes')) {
     closeSheet();
     wipeOperations(state);
-    state = await data.save(state);
+    if (!await persist()) return;
     toast('Listo, borramos citas, clientes y bloqueos');
     ui.screen = 'agenda';
     render();
@@ -986,15 +1020,35 @@ bindSheet(async (btn) => {
 });
 
 function missing() {
+  const remote = data.kind === 'supabase';
   applyTheme(getGiro('barberia'), null);
   document.getElementById('app').innerHTML = '<div class="scroll"><div class="pad" style="padding-top:calc(48px + var(--sat))"><div class="eyebrow">Agenda</div>'
     + '<h1 class="h1" style="margin-top:8px">Esta liga todavía no abre un negocio</h1>'
-    + '<p class="sub">Pídele a quien te instaló la agenda que te comparta tu acceso. Cada negocio entra por su propia liga.</p></div></div>';
+    + '<p class="sub">' + (remote
+      ? 'Esta cuenta no tiene un negocio en esta liga. La alta se hace desde la pantalla de instalación, con la misma cuenta.'
+      : 'Pídele a quien te instaló la agenda que te comparta tu acceso. Cada negocio entra por su propia liga.')
+    + '</p></div></div>';
 }
 
 async function main() {
-  const slug = qs('n');
-  state = slug ? await data.load(slug) : await data.loadActive();
+  if (data.kind === 'blocked') { showBlocked(data.message); return; }
+  try {
+    if (data.kind === 'supabase') {
+      const session = await data.session();
+      if (!session.user) {
+        const user = await promptAuth(data);
+        if (!user) return;
+        accountEmail = user.email || '';
+      } else {
+        accountEmail = session.user.email || '';
+      }
+    }
+    const slug = qs('n');
+    state = slug ? await data.load(slug) : await data.loadActive();
+  } catch (err) {
+    showBlocked(err.message || 'No se pudo abrir la agenda.');
+    return;
+  }
   if (!state) { missing(); return; }
   await data.setActive(state.business.id);
   giro = getGiro(state.business.giroId);
