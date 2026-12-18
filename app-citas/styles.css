@@ -172,6 +172,11 @@ body[data-page] .btn.primary { background: var(--brand-accent); }
   display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 16px;
 }
 .confirm-hero, .cita-hero { display: flex; justify-content: center; }
+.auth-check { text-align: center; }
+.auth-check .h1 { margin-top: 18px; }
+.auth-check .sub { margin-top: 10px; }
+.auth-check .note { margin-top: 18px; text-align: left; }
+.auth-check .btn-row { margin-top: 22px; }
 .confirm-hero .mascot, .cita-hero .mascot { animation: mascot-in .55s ease both; }
 @keyframes mascot-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {

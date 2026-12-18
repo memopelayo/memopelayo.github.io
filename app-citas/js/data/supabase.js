@@ -76,12 +76,7 @@ export function createSupabaseAdapter(config) {
       options: { emailRedirectTo: agendaUrl() },
     });
     if (error) return { user: null, message: authErrorMessage(error) };
-    if (!data.session) {
-      return {
-        user: null,
-        message: 'Revisa tu correo para confirmar la cuenta. Luego entra con la misma contraseña.',
-      };
-    }
+    if (!data.session) return { user: null, pendingConfirmation: true };
     return { user: userOf(data.session), message: '' };
   }
 

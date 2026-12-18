@@ -1,5 +1,6 @@
 /** Entrada del dueño. Solo se muestra cuando la agenda habla con Supabase. */
 import { mascotHtml } from './brand.js';
+import { ic } from './icons.js';
 import { esc } from './util.js';
 
 export function showBlocked(message) {
@@ -13,6 +14,7 @@ export function promptAuth(data) {
   const app = document.getElementById('app');
   return new Promise((resolve) => {
     let mode = 'entrar';
+    let rememberedEmail = '';
 
     function setErr(msg) {
       const el = document.getElementById('err');
@@ -21,7 +23,21 @@ export function promptAuth(data) {
       el.textContent = msg || '';
     }
 
+    function drawCheckEmail() {
+      app.innerHTML = '<div class="scroll"><div class="pad auth-check" data-testid="auth-check-email" style="padding-top:calc(36px + var(--sat))">'
+        + '<div class="confirm-hero">' + mascotHtml(96, 'mascot-auth-check', 'poses/general-avisos.webp') + '</div>'
+        + '<h1 class="h1">Revisa tu correo</h1>'
+        + '<p class="sub">Te mandamos un enlace para confirmar tu cuenta. Ábrelo y luego entra con la misma contraseña.</p>'
+        + '<p class="note">' + ic('info', 16) + '<span>Si el correo no llegó, revisa la carpeta de spam.</span></p>'
+        + '<div class="btn-row"><button type="button" class="btn primary" data-auth="modo" data-mode="entrar" data-testid="auth-have-account">Ya tengo cuenta</button></div>'
+        + '</div></div>';
+    }
+
     function draw() {
+      if (mode === 'correo') {
+        drawCheckEmail();
+        return;
+      }
       const crear = mode === 'crear';
       app.innerHTML = '<div class="scroll"><div class="pad" style="padding-top:calc(28px + var(--sat))">'
         + '<div class="hello">' + mascotHtml(52, 'mascot-auth', 'poses/general-maletin.webp')
@@ -32,7 +48,8 @@ export function promptAuth(data) {
           : 'Usa el correo del negocio. Quien reserva entra sin cuenta y sin tarjeta.') + '</p>'
         + '<form class="form" id="auth-form">'
         + '<div class="f"><label for="auth-email">Correo</label><div class="inp">'
-        + '<input id="auth-email" data-testid="auth-email" type="email" autocomplete="username" inputmode="email"></div></div>'
+        + '<input id="auth-email" data-testid="auth-email" type="email" autocomplete="username" inputmode="email" value="'
+        + esc(rememberedEmail) + '"></div></div>'
         + '<div class="f"><label for="auth-pass">Contraseña</label><div class="inp">'
         + '<input id="auth-pass" data-testid="auth-pass" type="password" autocomplete="'
         + (crear ? 'new-password' : 'current-password') + '"></div></div>'
@@ -50,6 +67,7 @@ export function promptAuth(data) {
       event.preventDefault();
       if (t.dataset.auth === 'modo') {
         mode = t.dataset.mode === 'crear' ? 'crear' : 'entrar';
+        if (mode === 'crear') rememberedEmail = '';
         draw();
         return;
       }
@@ -68,6 +86,12 @@ export function promptAuth(data) {
         const res = t.dataset.auth === 'crear'
           ? await data.signUp(email, password)
           : await data.signIn(email, password);
+        if (res && res.pendingConfirmation) {
+          rememberedEmail = email;
+          mode = 'correo';
+          draw();
+          return;
+        }
         if (res && res.user) {
           app.removeEventListener('click', onClick);
           resolve(res.user);
