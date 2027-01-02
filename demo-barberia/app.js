@@ -12,7 +12,7 @@ var DOW = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 var DOWL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 var MON = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 var MONS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-var DEMO_URL = window.DEMO_URL || 'memopelayo.github.io/demo-barberia/';
+var DEMO_URL = window.DEMO_URL || 'temporu.com/demo-barberia/';
 var BASE = window.DEMO_BASE || '';
 
 // ---------- Marcas de ejemplo ----------

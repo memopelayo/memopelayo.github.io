@@ -34,9 +34,13 @@ export function classifyKey(key) {
   return 'unknown';
 }
 
-/** Liga de regreso al entrar, también si la app vive en /app-citas/. */
+/** Liga de regreso al confirmar el correo, según la página donde se creó la cuenta.
+ *  /app-citas/admin/ vuelve a /app-citas/index.html.
+ *  /alta/ (temporu.com) vuelve a /app/index.html. */
 export function ownerIndexPath(pathname) {
   let path = String(pathname || '/');
+  const alta = path.match(/^(.*)\/alta(?:\/(?:index\.html)?)?$/);
+  if (alta) return (alta[1] || '') + '/app/index.html';
   path = path.replace(/\/admin\/(?:index\.html)?$/, '/');
   if (!path.endsWith('/')) path = path.replace(/[^/]*$/, '');
   if (!path.endsWith('/')) path += '/';

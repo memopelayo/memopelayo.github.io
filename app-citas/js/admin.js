@@ -14,6 +14,7 @@ import { GIROS, getGiro } from './giros/index.js';
 import { ic } from './icons.js';
 import { msgShareClient, msgShareOwner, waHref } from './messages.js';
 import { getPlan, planNameHtml, PLANS, staffRoom } from './plans.js';
+import { clientBookUrl, ownerAgendaUrl } from './paths.js';
 import { esc, hoursFromGiro, initials, slugify, uid } from './util.js';
 
 const data = createData();
@@ -24,10 +25,10 @@ let alta = null;
 let accountEmail = '';
 
 function ownerUrl(slug) {
-  return new URL('../index.html?n=' + encodeURIComponent(slug), location.href).href;
+  return ownerAgendaUrl(slug);
 }
 function bookUrl(slug) {
-  return new URL('../reservar.html?n=' + encodeURIComponent(slug), location.href).href;
+  return clientBookUrl(slug);
 }
 
 function blank() {

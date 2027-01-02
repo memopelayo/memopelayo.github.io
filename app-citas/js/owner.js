@@ -12,6 +12,7 @@ import { ic } from './icons.js';
 import { msgConfirm, msgDue, msgReminder, waHref } from './messages.js';
 import { getPlan, isReadOnly, planNameHtml } from './plans.js';
 import { destroyMap, mountPlaceEditor, mountPlaceView, placeEditorHtml, placeViewHtml } from './place.js';
+import { clientBookUrl, clientCitaUrl } from './paths.js';
 import { loadExample, wipeOperations } from './seed.js';
 import {
   addDays, addMinutes, cap, diffDays, digits, DOW_L, DOW_S, dow, durTxt, esc, firstName,
@@ -61,13 +62,13 @@ function freshUi() {
 }
 
 function bookUrl() {
-  return new URL('reservar.html?n=' + encodeURIComponent(state.business.slug), location.href).href;
+  return clientBookUrl(state.business.slug);
 }
 function ownerUrl() {
   return new URL('index.html?n=' + encodeURIComponent(state.business.slug), location.href).href;
 }
 function citaUrl(code) {
-  return new URL('cita.html?codigo=' + encodeURIComponent(code), location.href).href;
+  return clientCitaUrl(code);
 }
 
 function banner() {
