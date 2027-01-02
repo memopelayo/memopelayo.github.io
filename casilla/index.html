@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>casilla. · San Martín Texmelucan 2024</title>
+<meta name="description" content="Mapa interactivo y análisis sección por sección de la votación de Abraham Salazar (MC) en la elección municipal 2024 de San Martín Texmelucan, Puebla.">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="view-switch" role="tablist" aria-label="Vistas">
+  <button class="view-btn on" id="view-datos-btn" type="button" role="tab" aria-selected="true" aria-controls="view-datos">Datos</button>
+  <button class="view-btn" id="view-routes-btn" type="button" role="tab" aria-selected="false" aria-controls="view-recorridos">Recorridos</button>
+</div>
+<div class="shell" id="view-datos">
+  <header class="topbar">
+    <a class="brand" href="#inicio">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="wm">casilla<b>.</b></span>
+    </a>
+    <nav class="nav-pills" aria-label="Secciones de la página">
+      <a href="#inicio" class="on">Inicio</a>
+      <a href="#mapa">Mapa</a>
+      <a href="#recorridos" id="nav-recorridos">Recorridos</a>
+      <a href="#ranking">Ranking</a>
+      <a href="#juntas">Juntas auxiliares</a>
+      <a href="#como-leer">Cómo leer</a>
+      <a href="#fuentes">Fuentes</a>
+    </nav>
+    <span class="yr-pill">Texmelucan · 2024</span>
+  </header>
+
+  <!-- 1. ENTRADA / PRESENTACIÓN -->
+  <section class="intro" id="inicio" aria-roledescription="presentación" aria-label="Cómo le fue a Abraham Salazar">
+    <div class="intro-top">
+      <span class="intro-kicker">Abraham Salazar · 2024</span>
+      <button class="intro-skip" id="intro-skip" type="button">Saltar</button>
+    </div>
+    <div class="intro-viewport" id="intro-viewport">
+      <div class="intro-track" id="intro-track">
+        <article class="intro-slide">
+          <p class="intro-label">Cómo le fue</p>
+          <h1>22,855 <em>votos</em></h1>
+          <p>Ganó la cabecera por 1,459 y 32 de 58 secciones.</p>
+        </article>
+        <article class="intro-slide">
+          <p class="intro-label">El municipio</p>
+          <h1>Perdió por <em>509</em></h1>
+          <p>En las juntas quedó 1,968 votos abajo. Alonso ganó el municipio.</p>
+        </article>
+        <article class="intro-slide">
+          <p class="intro-label">El mapa</p>
+          <h1>Toca una <em>sección</em></h1>
+          <p>El color marca al ganador. Las calles se ven debajo.</p>
+          <button class="btn btn-accent" id="intro-map" type="button">Ir al mapa</button>
+        </article>
+      </div>
+    </div>
+    <div class="intro-controls">
+      <button class="intro-arrow" id="intro-prev" type="button" aria-label="Pantalla anterior">‹</button>
+      <div class="intro-dots" id="intro-dots"></div>
+      <button class="intro-arrow" id="intro-next" type="button" aria-label="Pantalla siguiente">›</button>
+    </div>
+  </section>
+
+
+
+  <div class="scope-heading">
+    <h2 id="facts-title">Lo más importante · Todo el municipio</h2>
+    <div class="scope-controls"></div>
+  </div>
+  <section class="facts-grid" id="facts" aria-label="Hallazgos rápidos" aria-live="polite"></section>
+
+  <!-- 2. MAPA REAL (CORE) -->
+  <section class="map-section" id="mapa" aria-label="Mapa interactivo con calles reales">
+    <div class="map-bar">
+      <div class="map-title-group">
+        <h2>Mapa electoral con calles y casillas</h2>
+        <p>Cabecera y 11 juntas auxiliares. Toca una sección para ver resultados, casillas y calles.</p>
+      </div>
+      <div class="map-actions">
+        <form class="search-wrap map-only" id="map-search-form" autocomplete="off">
+          <input id="sec-search" list="sec-datalist" inputmode="numeric" placeholder="Ir a sección (ej. 1741)" aria-label="Buscar por número de sección">
+          <datalist id="sec-datalist"></datalist>
+          <button type="submit">Ir</button>
+        </form>
+        <button class="btn btn-white map-only" id="btn-geo" type="button" title="Ubicarme en el mapa">Mi ubicación</button>
+        <button class="btn btn-soft map-only" id="btn-reset" type="button" title="Centrar la zona seleccionada">Centrar</button>
+        <button class="btn btn-dark" id="btn-toggle-map" type="button" aria-expanded="true">Ocultar mapa</button>
+      </div>
+    </div>
+
+    <div class="map-collapsed-banner" id="map-collapsed-banner">
+      <div>
+        <strong>Mapa oculto temporalmente.</strong> Puedes consultar el ranking y las fichas abajo, o volver a abrir el mapa cuando quieras.
+      </div>
+      <button class="btn btn-accent" id="btn-show-map-inline" type="button">Mostrar mapa</button>
+    </div>
+
+    <div class="scope-controls map-scope"></div>
+    <!-- Controles de capas (progressive disclosure) -->
+    <div class="layer-bar" role="toolbar" aria-label="Capas del mapa">
+      <div class="layer-group" role="group" aria-label="Color de secciones">
+        <button class="chip-btn on" data-mode="winner" type="button">Ganador</button>
+        <button class="chip-btn" data-mode="salazarPct" type="button">% de Salazar</button>
+        <button class="chip-btn" data-mode="margin" type="button">Margen</button>
+      </div>
+      <button class="chip-btn toggle on" id="toggle-casillas" type="button"><span class="chip-dot"></span>Casillas</button>
+      <button class="chip-btn toggle on" id="toggle-juntas" type="button"><span class="chip-dot"></span>Nombres de juntas</button>
+      <button class="chip-btn toggle" id="toggle-labels" type="button"><span class="chip-dot"></span>Etiquetas</button>
+    </div>
+
+    <div class="map-workspace">
+      <div class="map-stage">
+        <div id="leaflet-map"></div>
+        <div class="geo-msg" id="geo-msg" role="status"></div>
+
+        <!-- Leyenda colapsable siempre disponible -->
+        <div class="map-legend" id="map-legend">
+          <button class="legend-head" id="legend-toggle" type="button" aria-expanded="true">
+            <span id="legend-title">Leyenda · Ganador</span>
+            <span id="legend-caret">−</span>
+          </button>
+          <div class="legend-body" id="legend-body"></div>
+        </div>
+
+        <!-- Etiquetas negras flotantes (Concepto A) -->
+        <div class="float-chips" id="float-chips" aria-label="Resumen de la zona"></div>
+      </div>
+
+      <!-- Ficha de sección (Bottom sheet en móvil, panel lateral en tablet/escritorio) -->
+      <div class="detail-backdrop" id="detail-backdrop"></div>
+      <aside class="detail-panel" id="detail-panel" aria-label="Ficha de sección">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="dp-empty show" id="dp-empty">
+          <strong style="display:block;color:var(--ink);font-size:16px;margin-bottom:6px">Selecciona una sección</strong>
+          Toca un polígono en el mapa o una fila del ranking para ver los votos de Salazar, el segundo lugar, la ubicación de su casilla 2024 y las calles que comprende.
+        </div>
+        <div id="dp-content" style="display:none"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3. RANKING / LISTA DE SECCIONES -->
+  <section class="card" id="ranking" aria-label="Ranking de secciones por votos de Salazar">
+    <div class="card-head">
+      <div>
+        <h2>Ranking de secciones · votos de Salazar</h2>
+        <p class="sub">Mayor a menor votación de Salazar. Toca una sección para ver el resto de candidaturas.</p>
+      </div>
+      <span class="pill-tag" id="rank-count">29 secciones</span>
+    </div>
+    <div class="scope-controls rank-scope"></div>
+    <div class="filters-row">
+      <div class="filter-pills" role="group" aria-label="Filtrar secciones">
+        <button class="fpill on" data-filter="all" type="button">Todas (29)</button>
+        <button class="fpill" data-filter="close" type="button">Reñidas (3)</button>
+        <button class="fpill" data-filter="wide" type="button">Amplias · ≥15% (10)</button>
+        <button class="fpill" data-filter="Salazar" type="button">Ganó Salazar</button>
+        <button class="fpill" data-filter="alonso" type="button">Ganó Alonso</button>
+        <button class="fpill" data-filter="Filemon" type="button">Ganó Filemón</button>
+        <button class="fpill" data-filter="nodata" type="button">Sin datos (3)</button>
+      </div>
+      <div class="search-wrap" style="padding:2px 10px">
+        <input id="rank-search" inputmode="numeric" placeholder="Filtrar sección…" aria-label="Filtrar lista por sección" style="width:130px">
+      </div>
+    </div>
+    <div class="rank-list" id="rank-list"></div>
+    <button class="btn btn-soft rank-more" id="rank-more" type="button" hidden>Ver todas las secciones</button>
+  </section>
+
+  <!-- NOTA DE SECCIONES SIN DATOS -->
+  <section class="card fold-card is-collapsed" id="sin-datos">
+    <button class="fold-toggle" type="button" aria-expanded="false" aria-controls="sin-datos-body">
+      <span>
+        <strong>1754, 1756 y 1766 · Sin casilla / sin datos</strong>
+      </span>
+      <span class="fold-arrow" aria-hidden="true"></span>
+    </button>
+    <div class="fold-body" id="sin-datos-body" hidden>
+      <div class="data-note">
+        <span class="swatch" aria-hidden="true"></span>
+        <div>Estas secciones no tienen casillas registradas ni votos en la elección de 2024. Aparecen en gris con trama, sin estimaciones, y no cuentan en los totales ni en el ranking.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JUNTAS AUXILIARES (ESTRUCTURA LISTA PARA JSON) -->
+  <section class="card fold-card is-collapsed" id="juntas">
+    <button class="fold-toggle" type="button" aria-expanded="false" aria-controls="juntas-body">
+      <span>
+        <strong>Juntas auxiliares del municipio</strong>
+        <small>11 juntas · Fuente: IEE Puebla</small>
+      </span>
+      <span class="fold-arrow" aria-hidden="true"></span>
+    </button>
+    <div class="fold-body" id="juntas-body" hidden>
+      <div class="card-head">
+        <div>
+          <p class="sub">Resultados de las 32 secciones de las 11 juntas auxiliares. Fuente: IEE Puebla.</p>
+        </div>
+        <span class="pill-tag" id="juntas-status">Datos pendientes</span>
+      </div>
+      <p style="margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)" id="juntas-note"></p>
+      <div class="juntas-grid" id="juntas-grid"></div>
+    </div>
+  </section>
+
+  <section class="card fold-card is-collapsed" id="fuentes">
+    <button class="fold-toggle" type="button" aria-expanded="false" aria-controls="fuentes-body">
+      <span>
+        <strong>Fuentes y metodología</strong>
+        <small>Resultados oficiales de la elección municipal de 2024</small>
+      </span>
+      <span class="fold-arrow" aria-hidden="true"></span>
+    </button>
+    <div class="fold-body" id="fuentes-body" hidden>
+    <p class="note-p">Todos los votos provienen del <a href="https://www.ieepuebla.org.mx/2026/eleccionesresultado/AYUNTAMIENTOS/RESULTADO_CASILLA_AYUNTAMIENTOS_PEEOC_2023_2024.xlsx" target="_blank" rel="noopener">IEE Puebla: resultados por casilla con recomposiciones jurisdiccionales</a>. Sumamos 189 registros de casilla en 58 secciones. El <a href="https://teep.org.mx/wp-content/uploads/images/stories/inf_transp/resoluciones/2024/inconformidades/TEEP-I-072-2024-10-02-AC-073-074.pdf" target="_blank" rel="noopener">TEEP (2 de octubre de 2024)</a> anuló las casillas 1724 Básica y 1725 Contigua 1 y confirmó el triunfo de Juan Manuel Alonso, quien tomó protesta el 15 de octubre de 2024.</p>
+    <details class="more">
+      <summary>Ver totales de cabecera y juntas</summary>
+      <div class="table-wrap"><table class="sum-table">
+        <thead><tr><th>Candidatura</th><th>Cabecera</th><th>Juntas</th><th>Municipio</th></tr></thead>
+        <tbody><tr class=""><td>Salazar · MC</td><td>8,152</td><td>14,703</td><td>22,855</td></tr>
+<tr class=""><td>Alonso</td><td>6,693</td><td>16,671</td><td>23,364</td></tr>
+<tr class=""><td>Filemón Ramírez</td><td>5,194</td><td>7,973</td><td>13,167</td></tr>
+<tr class=""><td>Contreras</td><td>1,902</td><td>3,332</td><td>5,234</td></tr>
+<tr class=""><td>Peña</td><td>294</td><td>790</td><td>1,084</td></tr>
+<tr class=""><td>Ortega</td><td>262</td><td>374</td><td>636</td></tr>
+<tr class=""><td>No registrados</td><td>11</td><td>11</td><td>22</td></tr>
+<tr class=""><td>Nulos</td><td>736</td><td>1,659</td><td>2,395</td></tr>
+<tr class="total"><td>Total</td><td>23,244</td><td>45,513</td><td>68,757</td></tr>
+</tbody>
+      </table></div>
+    </details>
+    <details class="more">
+      <summary>Candidaturas, cálculo y diferencias entre documentos</summary>
+      <p class="note-p">Seis candidaturas compitieron: Abraham Irving Salazar Pérez (Movimiento Ciudadano), Juan Manuel Alonso Ramírez (Morena, PT, PVEM y Fuerza por México), Filemón Ramírez Sánchez (independiente), Rogerio Pablo Contreras Castillo (PAN, PRI y PSI), Irineo Peña Urbano (Nueva Alianza Puebla) y Gabriel Ortega Silvestre (PRD). Cada coalición incluye los votos de sus partidos y sus combinaciones. Peña y Ortega compitieron por separado. <a href="https://www.ambasmanos.mx/elecciones-2024/mc-gana-alcaldia-de-texmelucan-ultimo-municipio-poblano-visitado-por-maynez/178490/" target="_blank" rel="noopener">Candidaturas reportadas por Ambas Manos</a>.</p>
+      <p class="note-p">Los porcentajes se calculan sobre la votación total, incluidos nulos y candidaturas no registradas. Una sección es reñida cuando la diferencia entre el primer y el segundo lugar es menor a 15 votos o al 5 %. Las secciones 1754, 1756 y 1766 no tienen resultados en el archivo y no se estiman.</p>
+      <p class="note-p"><strong>Lista nominal y participación.</strong> El marco seccional INE 2024 recopilado por datamx.io suma 118,683 electores en este municipio (37,129 en la cabecera y 81,554 en las juntas). Los 69,647 votos del cómputo inicial equivalen al 58.7 % de esa lista; los 68,757 votos que permanecen después de las anulaciones, al 57.9 %. Son cálculos aproximados: VoxPoll reporta una participación de 57.0 %. <a href="https://datamx.io/dataset/marco-seccional-electoral-2024-version-tejida" target="_blank" rel="noopener">Marco seccional 2024</a> · <a href="https://voxpoll.com.mx/columnas/quien-gana-san-martin-texmelucan-puebla-2027" target="_blank" rel="noopener">VoxPoll</a>.</p>
+      <p class="note-p">Las cifras publicadas tras el cómputo inicial de junio (<a href="https://www.e-consulta.com/nota/2024-06-08/municipios/entregan-constancia-juan-manuel-alonso-como-edil-electo-de-texmelucan" target="_blank" rel="noopener">e-consulta</a>) son anteriores a la anulación de esas dos casillas, que restó 880 votos. En la sentencia del TEEP, Filemón Ramírez tiene 13,177 votos finales y el total es 68,767; en el archivo del IEE son 13,167 y 68,757. Este tablero usa el archivo del IEE sin ajustar esa diferencia de 10 votos.</p>
+    </details>
+    </div>
+  </section>
+
+  <!-- EXTRA OPCIONAL: 2021 NIVEL MUNICIPAL -->
+  <section class="card fold-card is-collapsed" id="extra-2021">
+    <button class="fold-toggle" type="button" aria-expanded="false" aria-controls="panel-2021">
+      <span>
+        <strong>Contexto 2021</strong>
+        <small>Solo a nivel municipal, sin desglose por sección</small>
+      </span>
+      <span class="fold-arrow" aria-hidden="true"></span>
+    </button>
+    <div class="fold-body" id="panel-2021" hidden>
+      <div class="hist-grid">
+        <div class="hist-card">
+          <div class="hy">2021 · Municipio completo</div>
+          <div class="hn" style="color:var(--morena)">−1,086</div>
+          <p>En 2021, Abraham Salazar (MC, 9,089 votos) quedó en segundo lugar municipal detrás de Norma Layón (Morena-PT, 10,175 votos). No hay desglose público por cabecera en el archivo fuente.</p>
+        </div>
+        <div class="hist-card peach">
+          <div class="hy">2024 · Solo cabecera municipal</div>
+          <div class="hn" style="color:var(--mc-dark)">+1,459</div>
+          <p>En 2024, Salazar (8,152 votos) ganó la cabecera frente a Juan Manuel Alonso (6,693 votos). En el municipio completo ganó Alonso, con 23,364 votos frente a 22,855 de Salazar.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CÓMO LEER ESTE MAPA + FUENTES -->
+  <section class="card fold-card is-collapsed" id="como-leer">
+    <button class="fold-toggle" type="button" aria-expanded="false" aria-controls="como-leer-body">
+      <span>
+        <strong>Cómo leer este mapa</strong>
+        <small>Capas, criterios y origen de los datos</small>
+      </span>
+      <span class="fold-arrow" aria-hidden="true"></span>
+    </button>
+    <div class="fold-body" id="como-leer-body" hidden>
+    <div class="help-grid">
+      <div class="help-item">
+        <b>Capas de color</b>
+        <p><strong>% de Salazar</strong> pinta más oscuro donde Salazar sacó mayor proporción del voto. <strong>Margen</strong> usa el color del ganador, más oscuro cuando la diferencia es mayor. <strong>Ganador</strong> muestra quién obtuvo más votos: Salazar, Alonso o Filemón Ramírez. Todos los porcentajes se calculan sobre el total de votos, incluidos nulos y no registrados.</p>
+      </div>
+      <div class="help-item">
+        <b>Reñidas, casillas y calles</b>
+        <p>Una sección es <strong>reñida</strong> (contorno punteado) cuando la diferencia es menor a 15 votos o menor al 5 %. Los puntos negros con borde blanco son las <strong>casillas 2024 del INE</strong>; las calles provienen de <strong>OpenStreetMap</strong>.</p>
+      </div>
+      <div class="help-item">
+        <b>Fuentes y aproximaciones</b>
+        <p>Votos: <a href="#fuentes">IEE Puebla 2024</a>. Polígonos de cabecera: cartografía INE del archivo inicial. Juntas: marco seccional INE 2024 recopilado por <a href="https://datamx.io/dataset/marco-seccional-electoral-2024-version-tejida" target="_blank" rel="noopener">datamx.io</a> (versión previa no oficial). Casillas: INE 2024 (<em>ubicatucasilla.ine.mx</em> vía datamx.io). Mapa base: OpenStreetMap. Los colores de partidos y candidaturas son aproximaciones editoriales.</p>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <footer>
+    <span><strong>casilla.</strong> · Ejercicio periodístico · San Martín Texmelucan 2024</span>
+    <span>Resultados en <code>data/cabecera.json</code> y <code>data/juntas.json</code> · Recorridos publicados en el servidor</span>
+  </footer>
+</div>
+
+<section class="shell route-view" id="view-recorridos" hidden aria-label="Recorridos publicados">
+  <div class="map-bar">
+    <div class="map-title-group">
+      <h2 id="route-title">San Martín Texmelucan</h2>
+      <p id="route-note">Un recorrido puede cruzar varias secciones. En ese caso aparece en cada sección que toca.</p>
+    </div>
+    <span class="pill-tag" id="route-count">0 recorridos</span>
+  </div>
+  <div class="route-filters">
+    <div class="scope-buttons" id="route-scope" role="group" aria-label="Filtrar secciones">
+      <button type="button" data-route-scope="cabecera" class="on">Cabecera</button>
+      <button type="button" data-route-scope="junta">Juntas</button>
+    </div>
+    <select class="scope-select" id="route-junta" hidden aria-label="Elegir junta auxiliar"></select>
+    <select class="scope-select" id="route-section" aria-label="Filtrar por sección"></select>
+    <label class="route-date">
+      <span>Fecha</span>
+      <input id="route-date" type="date">
+    </label>
+    <button class="btn btn-soft" id="route-date-clear" type="button">Todas</button>
+  </div>
+  <div class="route-stage">
+    <div id="route-map"></div>
+  </div>
+  <div class="route-legend" id="route-legend" aria-label="Leyenda">
+    <span><i class="lg-start"></i>Inicio</span>
+    <span><i class="lg-end"></i>Fin</span>
+    <span><i class="lg-route"></i>Recorrido</span>
+    <span><i class="lg-dir"></i>Sentido</span>
+    <span><i class="lg-bound"></i>Límite de sección</span>
+    <span><i class="lg-cas"></i>Casilla</span>
+  </div>
+  <div class="route-actions">
+    <button class="btn btn-dark" id="btn-route-png" type="button">Descargar PNG</button>
+    <button class="btn btn-white" id="btn-route-pdf" type="button">Descargar PDF</button>
+    <button class="btn btn-soft" id="btn-route-default" type="button" hidden>Vista predeterminada</button>
+  </div>
+  <div class="route-empty" id="route-empty">Aún no hay recorridos publicados.</div>
+  <div class="route-list" id="route-list"></div>
+</section>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+<script src="recorridos.js"></script>
+</body>
+</html>
